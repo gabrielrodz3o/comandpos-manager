@@ -45,10 +45,7 @@ export default function SalesReportScreen() {
   const products = productsQ.data?.products ?? [];
   const trends = trendsQ.data;
   const losses = lossesQ.data;
-  // Categories: backend devuelve array directo o { categories: [] }
-  const categories: CategoryRow[] = Array.isArray(categoriesQ.data)
-    ? categoriesQ.data
-    : (categoriesQ.data as { categories?: CategoryRow[] } | undefined)?.categories ?? [];
+  const categories: CategoryRow[] = categoriesQ.data ?? [];
   const comparatives = comparativesQ.data;
 
   const isLoading = summaryQ.isLoading || paymentsQ.isLoading || productsQ.isLoading;

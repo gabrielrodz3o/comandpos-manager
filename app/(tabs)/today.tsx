@@ -141,9 +141,6 @@ export default function TodayScreen() {
           </View>
         ) : (
           <View style={{ paddingHorizontal: 16, gap: 14 }}>
-            {/* Alertas del negocio (vigilante Comandi) */}
-            <AlertsCard />
-
             {/* Hero */}
             <Animated.View entering={FadeInDown.duration(450).springify().damping(16)}>
             <LinearGradient
@@ -400,6 +397,9 @@ export default function TodayScreen() {
               <QuickAction icon={<IconTrend color={palette.dark.primary} />} label="Reportes" onPress={() => router.push('/(tabs)/reports')} />
               <QuickAction icon={<IconBox color={palette.dark.primary} />} label="Operación" onPress={() => router.push('/(tabs)/operations')} />
             </Animated.View>
+
+            {/* Alertas del negocio (vigilante Comandi) */}
+            <AlertsCard />
           </View>
         )}
       </ScrollView>

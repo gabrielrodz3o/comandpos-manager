@@ -9,6 +9,13 @@ import type {
   CategoriesResponse,
   ComparativesResponse,
 } from '@/types/reports';
+import {
+  normalizeProductsAbc,
+  normalizeCategories,
+  normalizeComparatives,
+  type RawProductsAbcResponse,
+  type RawComparativesResponse,
+} from '@utils/normalizeSales';
 
 export const fetchSalesSummary = async (body: ReportQueryBody): Promise<SalesSummaryResponse> => {
   const { data } = await api.post<SalesSummaryResponse>('/api/restaurant/reports/analytics/summary', body);
@@ -21,8 +28,8 @@ export const fetchSalesPayments = async (body: ReportQueryBody): Promise<Payment
 };
 
 export const fetchProductsAbc = async (body: ReportQueryBody): Promise<ProductsAbcResponse> => {
-  const { data } = await api.post<ProductsAbcResponse>('/api/restaurant/reports/analytics/products-abc', body);
-  return data;
+  const { data } = await api.post<RawProductsAbcResponse>('/api/restaurant/reports/analytics/products-abc', body);
+  return normalizeProductsAbc(data);
 };
 
 export const fetchSalesTrends = async (body: ReportQueryBody): Promise<TrendsResponse> => {
@@ -36,11 +43,11 @@ export const fetchSalesLosses = async (body: ReportQueryBody): Promise<LossesRes
 };
 
 export const fetchSalesCategories = async (body: ReportQueryBody): Promise<CategoriesResponse> => {
-  const { data } = await api.post<CategoriesResponse>('/api/restaurant/reports/analytics/categories', body);
-  return data;
+  const { data } = await api.post<unknown>('/api/restaurant/reports/analytics/categories', body);
+  return normalizeCategories(data);
 };
 
 export const fetchSalesComparatives = async (body: ReportQueryBody): Promise<ComparativesResponse> => {
-  const { data } = await api.post<ComparativesResponse>('/api/restaurant/reports/analytics/comparatives', body);
-  return data;
+  const { data } = await api.post<RawComparativesResponse>('/api/restaurant/reports/analytics/comparatives', body);
+  return normalizeComparatives(data);
 };

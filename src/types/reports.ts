@@ -208,14 +208,23 @@ export interface PaymentsResponse {
   credito_pendiente?: { total?: number; count?: number };
 }
 
+/**
+ * Producto del ranking ABC — YA normalizado (ver utils/normalizeSales.ts).
+ * El backend habla en alias SQL (item_description, total_sales, abc_category);
+ * nunca uses esos nombres en pantallas.
+ */
 export interface AbcProduct {
   rank: number;
   product_id?: number;
   product_name: string;
   category_name?: string;
   quantity_sold: number;
+  /** Venta con ITBIS — misma base que el ranking y la clase ABC. */
   revenue: number;
-  profit?: number;
+  /** Venta sin ITBIS. */
+  revenue_net?: number;
+  /** % del total del período. */
+  pct?: number;
   cumulative_pct?: number;
   abc_class?: 'A' | 'B' | 'C';
 }
@@ -305,7 +314,8 @@ export interface CategoryRow {
   [key: string]: unknown;
 }
 
-export type CategoriesResponse = CategoryRow[] | { categories: CategoryRow[] };
+/** Ya normalizado a array (ver utils/normalizeSales.ts). */
+export type CategoriesResponse = CategoryRow[];
 
 // ────────────────────────────────────────────────────────────────────
 // Comparatives (vs período anterior y vs año pasado)
@@ -326,10 +336,10 @@ export interface ComparativeChange {
   [key: string]: unknown;
 }
 
+/** Ya normalizado: `vs_previous` siempre presente si el backend mandó `vs_previous_period`. */
 export interface ComparativesResponse {
-  current?: Record<string, number>;
-  previous?: Record<string, number>;
-  last_year?: Record<string, number>;
+  previous_period?: { start_date: string; end_date: string };
+  last_year_period?: { start_date: string; end_date: string };
   vs_previous?: ComparativeChange;
   vs_last_year?: ComparativeChange;
   [key: string]: unknown;
