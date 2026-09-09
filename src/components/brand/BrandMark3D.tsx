@@ -11,6 +11,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedProps,
   useAnimatedStyle,
@@ -150,8 +151,9 @@ const PlaqueFace: React.FC<{ size: number; sheen: SharedValue<number>; lit: Shar
           <Path d={MONOGRAM_PATHS.c} />
         </ClipPath>
         <SvgLinearGradient id="cshade" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#047557" stopOpacity="0" />
-          <Stop offset="1" stopColor="#047557" stopOpacity="0.13" />
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
+          <Stop offset="0.45" stopColor="#B9F5DC" stopOpacity="0.12" />
+          <Stop offset="1" stopColor="#047557" stopOpacity="0.28" />
         </SvgLinearGradient>
         <SvgLinearGradient id="csheen" x1="0" y1="0" x2="1" y2="0">
           <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
@@ -180,9 +182,11 @@ export const BrandMark3D: React.FC<BrandMark3DProps> = ({ size, variant = 'idle'
   const animateIn = variant === 'intro' && !reduceMotion;
   const float = variant !== 'static' && !reduceMotion;
   const height = size * MONOGRAM_ASPECT;
+  const restX = variant === 'intro' ? -17 : REST_X;
+  const restY = variant === 'intro' ? -28 : REST_Y;
 
-  const rotX = useSharedValue(animateIn ? 0 : REST_X);
-  const rotY = useSharedValue(animateIn ? 0 : REST_Y);
+  const rotX = useSharedValue(animateIn ? 0 : restX);
+  const rotY = useSharedValue(animateIn ? 0 : restY);
   const scale = useSharedValue(1);
   const depth = useSharedValue(animateIn ? 0 : 1);
   const rise0 = useSharedValue(animateIn ? 0 : 1);
@@ -201,22 +205,22 @@ export const BrandMark3D: React.FC<BrandMark3DProps> = ({ size, variant = 'idle'
       const halfY = 2600;
       const halfX = 1900;
       rotY.value = withSequence(
-        withTiming(REST_Y + FLOAT_AMP_Y, { duration: halfY / 2, easing: sine }),
+        withTiming(restY + FLOAT_AMP_Y, { duration: halfY / 2, easing: sine }),
         withRepeat(
           withSequence(
-            withTiming(REST_Y - FLOAT_AMP_Y, { duration: halfY, easing: sine }),
-            withTiming(REST_Y + FLOAT_AMP_Y, { duration: halfY, easing: sine }),
+            withTiming(restY - FLOAT_AMP_Y, { duration: halfY, easing: sine }),
+            withTiming(restY + FLOAT_AMP_Y, { duration: halfY, easing: sine }),
           ),
           -1,
           false,
         ),
       );
       rotX.value = withSequence(
-        withTiming(REST_X - FLOAT_AMP_X, { duration: halfX / 2, easing: sine }),
+        withTiming(restX - FLOAT_AMP_X, { duration: halfX / 2, easing: sine }),
         withRepeat(
           withSequence(
-            withTiming(REST_X + FLOAT_AMP_X, { duration: halfX, easing: sine }),
-            withTiming(REST_X - FLOAT_AMP_X, { duration: halfX, easing: sine }),
+            withTiming(restX + FLOAT_AMP_X, { duration: halfX, easing: sine }),
+            withTiming(restX - FLOAT_AMP_X, { duration: halfX, easing: sine }),
           ),
           -1,
           false,
@@ -235,9 +239,16 @@ export const BrandMark3D: React.FC<BrandMark3DProps> = ({ size, variant = 'idle'
     if (animateIn) {
       const d = LIFT_DELAY_MS;
       const liftSpring = { damping: 15, stiffness: 72 };
-      rotX.value = withDelay(d, withSpring(REST_X, liftSpring));
-      rotY.value = withDelay(d, withSpring(REST_Y, liftSpring));
-      scale.value = withDelay(d, withSpring(1.04, liftSpring));
+      // Un giro breve revela el canto antes de asentarse en la pose final.
+      rotX.value = withDelay(d, withSequence(
+        withTiming(-24, { duration: 380, easing: Easing.out(Easing.cubic) }),
+        withTiming(restX, { duration: 650, easing: sine }),
+      ));
+      rotY.value = withDelay(d, withSequence(
+        withTiming(-38, { duration: 420, easing: Easing.out(Easing.cubic) }),
+        withTiming(restY, { duration: 610, easing: sine }),
+      ));
+      scale.value = withDelay(d, withSpring(1.12, liftSpring));
       depth.value = withDelay(d, withSpring(1, { damping: 16, stiffness: 80 }));
       lit.value = withDelay(d, withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) }));
       // Las barras "cuentan": suben escalonadas con un pequeño rebote.
@@ -251,7 +262,10 @@ export const BrandMark3D: React.FC<BrandMark3DProps> = ({ size, variant = 'idle'
       if (onSettled) timers.push(setTimeout(onSettled, variant === 'intro' ? 600 : 0));
       if (float) timers.push(setTimeout(startFloat, 350));
     }
-    return () => timers.forEach(clearTimeout);
+    return () => {
+      timers.forEach(clearTimeout);
+      [rotX, rotY, scale, depth, ...rises, lit, sheen].forEach(cancelAnimation);
+    };
     // Solo al montar: la coreografía depende de la variante inicial.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -266,7 +280,7 @@ export const BrandMark3D: React.FC<BrandMark3DProps> = ({ size, variant = 'idle'
   }));
 
   const pose: Pose = { rotX, rotY, scale };
-  const depthPx = size * PLAQUE_DEPTH;
+  const depthPx = size * (variant === 'intro' ? 0.115 : PLAQUE_DEPTH);
 
   const plaqueLayers: React.ReactNode[] = [];
   for (let k = PLAQUE_LAYERS - 1; k >= 1; k--) {
@@ -282,7 +296,7 @@ export const BrandMark3D: React.FC<BrandMark3DProps> = ({ size, variant = 'idle'
 
   const barLayers: React.ReactNode[] = [];
   MONOGRAM_PATHS.bars.forEach((d, i) => {
-    const risePx = size * BAR_RISE[i];
+    const risePx = size * BAR_RISE[i] * (variant === 'intro' ? 1.3 : 1);
     for (let k = 0; k < BAR_LAYERS; k++) {
       const t = k / (BAR_LAYERS - 1);
       const top = k === BAR_LAYERS - 1;
