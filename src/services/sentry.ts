@@ -27,6 +27,7 @@ export const initSentry = (): void => {
 };
 
 export const captureException = (error: unknown, context?: Record<string, unknown>): void => {
+  logger.error('[error]', (error as Error)?.message ?? error, context);
   if (!SENTRY_DSN) return;
   try {
     Sentry.captureException(error, { extra: context });

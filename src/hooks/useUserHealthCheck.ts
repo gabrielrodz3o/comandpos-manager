@@ -3,7 +3,8 @@ import { useRouter } from 'expo-router';
 import { Alert } from 'react-native';
 import { useAuthStore } from '@store/useAuthStore';
 import { useBusinessStore } from '@store/useBusinessStore';
-import { me } from '@services/auth';
+import { fetchMe } from '@services/auth';
+import { useUpdateGateStore } from '@store/useUpdateGateStore';
 import { userCanAccessManager } from '@/types/business';
 import { logger } from '@utils/logger';
 
@@ -32,7 +33,8 @@ export const useUserHealthCheck = () => {
       lastCheckRef.current = now;
 
       try {
-        const fresh = await me();
+        const { user: fresh, minVersion, minVersionMessage } = await fetchMe();
+        useUpdateGateStore.getState().setMinVersion(minVersion, minVersionMessage);
         const validation = userCanAccessManager(fresh);
         logger.info('[health-check]', 'user status', {
           use_sta_id: fresh.use_sta_id,

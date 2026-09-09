@@ -10,6 +10,7 @@ import { Card, LoadingState, InlineFetchingBar, SearchButton, IconSunrise, HourR
 import { palette, shadow } from '@theme/colors';
 import { fmtCurrency, fmtInt, fmtPct, buName } from '@utils/format';
 import { useTodaySnapshot } from '@hooks/useTodaySnapshot';
+import { useTodayWidgetSync } from '@hooks/useTodayWidgetSync';
 import { useBusinessStore } from '@store/useBusinessStore';
 import AlertsCard from '@/components/AlertsCard';
 
@@ -62,6 +63,16 @@ export default function TodayScreen() {
   }, []);
 
   const openBoxes = boxes.filter((b) => b.is_open);
+  // Publica el día completo para los widgets (iOS App Group / Android AsyncStorage).
+  const widgetBu = useBusinessStore((st) => st.activeBusinessUnit);
+  useTodayWidgetSync({
+    summary,
+    deltaPct,
+    prevSales,
+    openBoxes: openBoxes.length,
+    label: locationName ?? buName(widgetBu),
+    enabled: !startTime && !endTime,
+  });
   const closedBoxes = boxes.filter((b) => !b.is_open);
   const sales = summary?.total_sales ?? 0;
   const hasNoSales = !isLoading && sales === 0;

@@ -55,6 +55,39 @@ const Row: React.FC<RowProps> = ({ label, description, value, onChange, disabled
 
 const THRESHOLD_HOURS = ['12:00', '15:00', '18:00', '21:00', '23:00'];
 
+/** Campo numérico compacto bajo un toggle (umbral de una alerta). */
+const NumberField: React.FC<{
+  label: string;
+  value: number | null;
+  suffix: string;
+  placeholder: string;
+  onCommit: (v: number | null) => void;
+}> = ({ label, value, suffix, placeholder, onCommit }) => {
+  const [text, setText] = useState(value != null ? String(value) : '');
+  useEffect(() => setText(value != null ? String(value) : ''), [value]);
+  const commit = () => {
+    const n = Number(text.replace(/[^0-9.]/g, ''));
+    onCommit(n > 0 ? n : null);
+  };
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 12, borderBottomWidth: 0.5, borderBottomColor: palette.dark.border }}>
+      <Text style={{ color: palette.dark.textDim, fontSize: 12, fontWeight: '700', flex: 1 }}>{label}</Text>
+      <TextInput
+        value={text}
+        onChangeText={setText}
+        onEndEditing={commit}
+        onBlur={commit}
+        keyboardType="numeric"
+        placeholder={placeholder}
+        placeholderTextColor={palette.dark.textMuted}
+        accessibilityLabel={label}
+        style={{ width: 96, borderWidth: 1, borderColor: palette.dark.border, borderRadius: 10, paddingHorizontal: 10, height: 38, color: palette.dark.text, fontSize: 14, textAlign: 'right', backgroundColor: palette.dark.bg }}
+      />
+      <Text style={{ color: palette.dark.textMuted, fontSize: 12, width: 34 }}>{suffix}</Text>
+    </View>
+  );
+};
+
 const fmtHour12 = (hhmm: string) => {
   const h = Number(hhmm.split(':')[0]);
   const h12 = h % 12 === 0 ? 12 : h % 12;
@@ -268,6 +301,41 @@ export default function NotificationsSettingsScreen() {
                   value={prefs.inactividad}
                   onChange={(v) => persist({ ...prefs, inactividad: v })}
                 />
+              </View>
+            </Card>
+
+            <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 1, marginTop: 8 }}>
+              UMBRALES DEL NEGOCIO
+            </Text>
+            <Card variant="default" padded={false}>
+              <View style={{ paddingHorizontal: 18 }}>
+                <Row
+                  label="Food cost alto"
+                  description="Cuando el costo de ventas del día supere tu límite"
+                  value={prefs.foodCost}
+                  onChange={(v) => persist({ ...prefs, foodCost: v })}
+                />
+                {prefs.foodCost ? (
+                  <NumberField label="Avisar si supera" value={prefs.foodCostMaxPct} suffix="%" placeholder="35" onCommit={(v) => persist({ ...prefs, foodCostMaxPct: v })} />
+                ) : null}
+                <Row
+                  label="Faltante de caja"
+                  description="Cuando un arqueo cierre con faltante mayor a tu límite"
+                  value={prefs.faltante}
+                  onChange={(v) => persist({ ...prefs, faltante: v })}
+                />
+                {prefs.faltante ? (
+                  <NumberField label="Avisar si el faltante pasa de" value={prefs.faltanteMaxMonto} suffix="DOP" placeholder="500" onCommit={(v) => persist({ ...prefs, faltanteMaxMonto: v })} />
+                ) : null}
+                <Row
+                  label="Cuentas por cobrar vencidas"
+                  description="Cuando un cliente acumule facturas vencidas más de N días"
+                  value={prefs.cxcVencida}
+                  onChange={(v) => persist({ ...prefs, cxcVencida: v })}
+                />
+                {prefs.cxcVencida ? (
+                  <NumberField label="Días de vencimiento" value={prefs.cxcVencidaDias} suffix="días" placeholder="30" onCommit={(v) => persist({ ...prefs, cxcVencidaDias: v })} />
+                ) : null}
               </View>
             </Card>
 

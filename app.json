@@ -2,7 +2,7 @@
   "expo": {
     "name": "ComandPOS Manager",
     "slug": "comandpos-manager",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "comandposmanager",
@@ -19,7 +19,13 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSFaceIDUsageDescription": "ComandPOS usa Face ID para desbloquear la app y proteger el acceso a tu información financiera."
-      }
+      },
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.comandpos.manager"
+        ]
+      },
+      "appleTeamId": "M56JGBH5W6"
     },
     "android": {
       "package": "com.comandpos.manager",
@@ -63,7 +69,27 @@
             "useFrameworks": "static"
           }
         }
-      ]
+      ],
+      "@bacons/apple-targets",
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "TodayWidget",
+              "label": "ComandPOS Hoy",
+              "description": "Ventas del día, facturas y cajas abiertas.",
+              "minWidth": "180dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 3,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true

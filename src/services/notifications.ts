@@ -49,6 +49,15 @@ export interface NotificationPrefs {
   /** Hora local 'HH:mm' a la que el servidor evalúa el umbral. null = fin del día. */
   ventasUmbralHora: string | null;
   inactividad: boolean;
+  /** Food cost del día por encima de este % (típico sano: < 35). */
+  foodCost: boolean;
+  foodCostMaxPct: number | null;
+  /** Faltante de arqueo mayor a este monto (DOP). */
+  faltante: boolean;
+  faltanteMaxMonto: number | null;
+  /** Cuentas por cobrar vencidas más de N días. */
+  cxcVencida: boolean;
+  cxcVencidaDias: number | null;
   expoPushToken?: string;
 }
 
@@ -59,6 +68,12 @@ const DEFAULT_PREFS: NotificationPrefs = {
   ventasUmbralMonto: null,
   ventasUmbralHora: null,
   inactividad: true,
+  foodCost: true,
+  foodCostMaxPct: 35,
+  faltante: true,
+  faltanteMaxMonto: 500,
+  cxcVencida: true,
+  cxcVencidaDias: 30,
 };
 
 export const loadNotifPrefs = async (): Promise<NotificationPrefs> => {
@@ -159,6 +174,12 @@ export const syncPushToken = async (token: string, prefs: NotificationPrefs): Pr
         ventasUmbralMonto: prefs.ventasUmbralMonto,
         ventasUmbralHora: prefs.ventasUmbralHora,
         inactividad: prefs.inactividad,
+        foodCost: prefs.foodCost,
+        foodCostMaxPct: prefs.foodCostMaxPct,
+        faltante: prefs.faltante,
+        faltanteMaxMonto: prefs.faltanteMaxMonto,
+        cxcVencida: prefs.cxcVencida,
+        cxcVencidaDias: prefs.cxcVencidaDias,
       },
     });
   } catch (e) {

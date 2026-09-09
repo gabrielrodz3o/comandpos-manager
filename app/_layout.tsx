@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useRouter, type ErrorBoundaryProps } from 'expo-router';
 import { AppState, Platform } from 'react-native';
 import Constants from 'expo-constants';
-import { initSentry } from '@services/sentry';
+import { initSentry, captureException } from '@services/sentry';
 import { isExpoGo } from '@services/notifications';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -14,7 +14,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { palette } from '@theme/colors';
 import { OnboardingTour, ToastHost } from '@components/ui';
 import { AppLockGate } from '@components/security/AppLockGate';
+import { UpdateGate } from '@components/security/UpdateGate';
+import { ErrorFallback } from '@components/ui/ErrorFallback';
 import { useUserHealthCheck } from '@hooks/useUserHealthCheck';
+
+/**
+ * ErrorBoundary de Expo Router para toda la app: cualquier throw en una ruta
+ * cae aquí (pantalla "algo falló" + reintentar) en vez de dejar la app en
+ * blanco. Los layouts anidados sin boundary propio propagan a este.
+ */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  captureException(error, { boundary: 'root' });
+  return <ErrorFallback error={error} retry={retry} />;
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -130,6 +142,7 @@ export default function RootLayout() {
           </Stack>
           <ToastHost />
           <AppLockGate />
+          <UpdateGate />
         </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
