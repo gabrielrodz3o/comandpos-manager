@@ -8,7 +8,7 @@ import { useFiltersStore } from '@store/useFiltersStore';
 import { buName } from '@utils/format';
 import { KpiCard } from '@components/dashboard/KpiCard';
 import { SectionCard } from '@components/dashboard/SectionCard';
-import { Card, LoadingState, InlineFetchingBar, IconAlertTriangle, IconBarChart, IconBox, IconCard, IconCart, IconInvoice, IconMoney, IconPie, IconSparkles, IconTag, IconTicket, IconTrend, IconTrophy } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconAlertTriangle, IconBarChart, IconBox, IconCard, IconCart, IconInvoice, IconMoney, IconPie, IconSparkles, IconTag, IconTicket, IconTrend, IconTrophy, IconStore } from '@components/ui';
 import { palette, chartPalette } from '@theme/colors';
 import { fmtCurrency, fmtInt, fmtPct } from '@utils/format';
 import {
@@ -19,7 +19,9 @@ import {
   useSalesLosses,
   useSalesCategories,
   useSalesComparatives,
+  useSalesChannels,
 } from '@hooks/useSalesReport';
+import { AiInsightsCard } from '@components/reports/AiInsightsCard';
 import { DailyTrendLine } from '@components/charts/DailyTrendLine';
 import { CategoriesDonut } from '@components/charts/CategoriesDonut';
 import { ComparativesCard } from '@components/dashboard/ComparativesCard';
@@ -39,6 +41,8 @@ export default function SalesReportScreen() {
   const lossesQ = useSalesLosses();
   const categoriesQ = useSalesCategories();
   const comparativesQ = useSalesComparatives();
+  const channelsQ = useSalesChannels();
+  const channels = channelsQ.data ?? [];
 
   const summary = summaryQ.data?.current_period;
   const payments = paymentsQ.data?.pagos_por_metodo ?? [];
@@ -253,6 +257,40 @@ export default function SalesReportScreen() {
                   </View>
                 </SectionCard>
               ) : null}
+
+              {/* Ventas por canal */}
+              {channels.length > 0 ? (
+                <SectionCard title="Por canal" subtitle="Salón, delivery, llevar y plataformas" icon={IconStore}>
+                  {(() => {
+                    const max = Math.max(0, ...channels.map((c) => Number(c.venta_neta) || 0));
+                    return (
+                      <View style={{ gap: 12 }}>
+                        {channels.map((c) => (
+                          <View key={c.canal_key} style={{ gap: 5 }}>
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                              <Text style={{ color: palette.dark.text, fontSize: 13, fontWeight: '700' }}>{c.canal}</Text>
+                              <Text style={{ color: palette.dark.text, fontSize: 13, fontWeight: '700' }}>{fmtCurrency(c.venta_neta)}</Text>
+                            </View>
+                            <View style={{ height: 6, backgroundColor: palette.dark.soft, borderRadius: 3, overflow: 'hidden' }}>
+                              <View style={{ width: `${max > 0 ? ((Number(c.venta_neta) || 0) / max) * 100 : 0}%`, height: '100%', backgroundColor: palette.dark.primary }} />
+                            </View>
+                            <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
+                              {fmtPct(c.porcentaje)} · {fmtInt(c.num_facturas)} fact. · ticket {fmtCurrency(c.ticket_promedio)} · margen {fmtPct(c.margen_estimado_pct)}
+                              {Number(c.comisiones) > 0 ? ` · comisiones ${fmtCurrency(c.comisiones)}` : ''}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    );
+                  })()}
+                </SectionCard>
+              ) : null}
+
+              <AiInsightsCard
+                domain="sales"
+                report={summary ? { resumen: summary, comparativos: comparatives, canales: channels, top_productos: products.slice(0, 10), categorias: categories.slice(0, 10) } : null}
+                subtitle="Lee este reporte y te dice qué hacer"
+              />
 
               {/* Categorías */}
               {categories.length > 0 ? (

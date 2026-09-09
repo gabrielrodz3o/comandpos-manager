@@ -1,5 +1,6 @@
 import { api } from '@services/apiClient';
 import type { TipsAnalysisResponse } from '@/types/reports';
+import { normalizeTips } from '@utils/normalizeReports';
 
 interface TipsAnalysisParams {
   location_id: number;
@@ -8,9 +9,9 @@ interface TipsAnalysisParams {
 }
 
 export const fetchTipsAnalysis = async (params: TipsAnalysisParams): Promise<TipsAnalysisResponse> => {
-  const { data } = await api.post<TipsAnalysisResponse>(
+  const { data } = await api.post<Record<string, unknown>>(
     '/api/restaurant/reports/tips-analysis',
     params,
   );
-  return data;
+  return normalizeTips(data);
 };

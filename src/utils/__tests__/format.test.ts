@@ -55,12 +55,34 @@ describe('locName', () => {
 describe('pbImageUrl', () => {
   it('null si falta cualquier parte', () => {
     expect(pbImageUrl(null)).toBeNull();
+    expect(pbImageUrl(undefined)).toBeNull();
+    expect(pbImageUrl('')).toBeNull();
+    expect(pbImageUrl('   ')).toBeNull();
     expect(pbImageUrl({ collectionId: 'c', id: 'i' } as never)).toBeNull();
   });
-  it('compone la URL', () => {
+  it('compone la URL de PocketBase desde el objeto legado', () => {
     expect(pbImageUrl({ collectionId: 'c', id: 'i', documents: 'f.png' } as never, 'https://pb')).toBe(
       'https://pb/api/files/c/i/f.png',
     );
+  });
+  it('no duplica /api ni barras finales en la base', () => {
+    expect(pbImageUrl({ collectionId: 'c', id: 'i', documents: 'f.png' } as never, 'https://pb/api/')).toBe(
+      'https://pb/api/files/c/i/f.png',
+    );
+  });
+  it('devuelve tal cual una URL completa (DigitalOcean Spaces)', () => {
+    const url = 'https://comandpos.nyc3.digitaloceanspaces.com/business/42/logo.png';
+    expect(pbImageUrl(url)).toBe(url);
+    expect(pbImageUrl(`  ${url}  `)).toBe(url);
+    expect(pbImageUrl('http://cdn.example.com/x.jpg')).toBe('http://cdn.example.com/x.jpg');
+  });
+  it('parsea el JSON string del storage legado', () => {
+    const json = JSON.stringify({ collectionId: 'c', id: 'i', documents: 'f.png' });
+    expect(pbImageUrl(json, 'https://pb')).toBe('https://pb/api/files/c/i/f.png');
+  });
+  it('null si el string no es URL ni JSON válido', () => {
+    expect(pbImageUrl('no-es-nada')).toBeNull();
+    expect(pbImageUrl('{"collectionId":"c"}')).toBeNull();
   });
 });
 

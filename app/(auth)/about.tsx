@@ -3,7 +3,8 @@ import { View, Text, ScrollView, Pressable, Linking, Image } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
-import { Card, IconChevronRight, IconGrid, BackButton } from '@components/ui';
+import { Card, IconChevronRight, BackButton } from '@components/ui';
+import { BrandMark3D } from '@components/brand';
 import { palette, shadow } from '@theme/colors';
 
 const VERSION = Constants.expoConfig?.version ?? '0.1.0';
@@ -79,14 +80,15 @@ export default function AboutScreen() {
               width: 84,
               height: 84,
               borderRadius: 22,
-              backgroundColor: '#0A0A0B',
+              backgroundColor: palette.dark.brandDeep,
+              overflow: 'hidden',
               alignItems: 'center',
               justifyContent: 'center',
               marginBottom: 14,
               ...shadow.lg,
             }}
           >
-            <IconGrid color={palette.dark.primary} size={36} strokeWidth={1.6} />
+            <BrandMark3D size={50} variant="static" />
           </View>
           <Text style={{ color: palette.dark.text, fontSize: 24, fontWeight: '800', letterSpacing: -0.7 }}>
             ComandPOS

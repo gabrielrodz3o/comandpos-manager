@@ -8,10 +8,11 @@ import { useFiltersStore } from '@store/useFiltersStore';
 import { buName } from '@utils/format';
 import { KpiCard } from '@components/dashboard/KpiCard';
 import { SectionCard } from '@components/dashboard/SectionCard';
-import { Card, LoadingState, InlineFetchingBar, IconBarChart, IconInvoice, IconMoney, IconSparkles, IconTrend } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconBarChart, IconInvoice, IconMoney, IconSparkles, IconTrend, IconStore, IconTable, IconBank, IconPie, IconUsers } from '@components/ui';
+import { AiInsightsCard } from '@components/reports/AiInsightsCard';
 import { palette } from '@theme/colors';
 import { fmtCurrency, fmtPct, fmtInt } from '@utils/format';
-import { usePlKpis, usePlTrends } from '@hooks/useProfitLoss';
+import { usePlKpis, usePlTrends, usePlChannels, usePlOperations, usePlPosition, usePlDetails } from '@hooks/useProfitLoss';
 import type { PlKpisFinancial } from '@/types/reports';
 
 const EMPTY_KPIS: PlKpisFinancial = {
@@ -67,6 +68,11 @@ export default function ProfitLossScreen() {
   const endDate = useFiltersStore((s) => s.endDate);
   const kpisQ = usePlKpis();
   const trendsQ = usePlTrends();
+  // Secciones que completan el P&L (mismas que la web); cargan en paralelo y no bloquean el hero.
+  const channelsQ = usePlChannels();
+  const opsQ = usePlOperations();
+  const posQ = usePlPosition();
+  const detailsQ = usePlDetails();
 
   // Merge: prefer kpis, fallback to estado_resultados
   const k = { ...EMPTY_KPIS, ...(kpisQ.data?.kpis ?? {}) };
@@ -85,6 +91,10 @@ export default function ProfitLossScreen() {
   const onRefresh = () => {
     kpisQ.refetch();
     trendsQ.refetch();
+    channelsQ.refetch();
+    opsQ.refetch();
+    posQ.refetch();
+    detailsQ.refetch();
   };
 
   return (
@@ -270,6 +280,107 @@ export default function ProfitLossScreen() {
                   </View>
                 </SectionCard>
               ) : null}
+
+              {/* Ventas por canal */}
+              {channelsQ.data?.por_canal?.length ? (
+                <SectionCard title="Por canal" subtitle="Salón, delivery, llevar y plataformas" icon={IconStore}>
+                  {(() => {
+                    const rows = channelsQ.data.por_canal;
+                    const max = Math.max(0, ...rows.map((c) => n(c.ventas_brutas)));
+                    return (
+                      <View style={{ gap: 12 }}>
+                        {rows.map((c, i) => (
+                          <View key={`ch-${i}`} style={{ gap: 5 }}>
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                              <Text style={{ color: palette.dark.text, fontSize: 13, fontWeight: '700' }}>{c.canal}</Text>
+                              <Text style={{ color: palette.dark.text, fontSize: 13, fontWeight: '700' }}>{fmtCurrency(c.ventas_brutas)}</Text>
+                            </View>
+                            <View style={{ height: 6, backgroundColor: palette.dark.soft, borderRadius: 3, overflow: 'hidden' }}>
+                              <View style={{ width: `${max > 0 ? (n(c.ventas_brutas) / max) * 100 : 0}%`, height: '100%', backgroundColor: palette.dark.primary }} />
+                            </View>
+                            <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
+                              {fmtInt(c.facturas)} fact. · ticket {fmtCurrency(c.ticket_promedio)} · margen {fmtCurrency(c.margen_neto)}
+                              {n(c.comision_estimada) > 0 ? ` · comisión ${fmtCurrency(c.comision_estimada)}` : ''}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    );
+                  })()}
+                </SectionCard>
+              ) : null}
+
+              {/* Operación */}
+              {opsQ.data?.resumen ? (
+                <SectionCard title="Operación" subtitle={`${fmtInt(opsQ.data.dias_operados)} días operados`} icon={IconTable}>
+                  <Row label="Ticket promedio" value={fmtCurrency(opsQ.data.resumen.ticket_promedio)} />
+                  <Row label="Ticket mín · máx" value={`${fmtCurrency(opsQ.data.resumen.ticket_min)} · ${fmtCurrency(opsQ.data.resumen.ticket_max)}`} sub />
+                  <Row label="Ítems por factura" value={n(opsQ.data.items_promedio).toFixed(1)} sub />
+                  <Row label="Mesas usadas" value={`${fmtInt(opsQ.data.resumen.mesas_usadas)} de ${fmtInt(opsQ.data.capacidad?.total_mesas)}`} sub />
+                  <Row label="Salón · delivery · pickup" value={`${fmtInt(opsQ.data.resumen.facturas_dine_in)} · ${fmtInt(opsQ.data.resumen.facturas_delivery)} · ${fmtInt(opsQ.data.resumen.facturas_pickup)}`} sub />
+                  {opsQ.data.top_mesas?.length ? (
+                    <View style={{ marginTop: 10, gap: 6 }}>
+                      <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 1 }}>MESAS QUE MÁS VENDEN</Text>
+                      {opsQ.data.top_mesas.slice(0, 5).map((m) => (
+                        <View key={m.table_id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                          <Text style={{ color: palette.dark.textDim, fontSize: 12 }}>{m.mesa} · {fmtInt(m.turnos)} turnos</Text>
+                          <Text style={{ color: palette.dark.text, fontSize: 12, fontWeight: '700' }}>{fmtCurrency(m.total_ventas)}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  ) : null}
+                </SectionCard>
+              ) : null}
+
+              {/* Costo por categoría (pl-details) */}
+              {detailsQ.data?.costo_ventas_por_categoria?.length ? (
+                <SectionCard title="Costo por categoría" subtitle="Dónde se va el costo de ventas" icon={IconPie}>
+                  <View style={{ gap: 8 }}>
+                    {detailsQ.data.costo_ventas_por_categoria.slice(0, 10).map((c) => (
+                      <View key={c.category_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <Text style={{ color: palette.dark.text, fontSize: 12, fontWeight: '600', flex: 1 }} numberOfLines={1}>{c.category_name}</Text>
+                        <Text style={{ color: palette.dark.textDim, fontSize: 12 }}>{fmtCurrency(c.total_ventas)}</Text>
+                        <Text style={{ color: n(c.cost_pct) > 38 ? palette.dark.danger : n(c.cost_pct) > 30 ? palette.dark.warning : palette.dark.success, fontSize: 12, fontWeight: '800', width: 52, textAlign: 'right' }}>
+                          {fmtPct(c.cost_pct, 0)}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                  {detailsQ.data.theoretical_cogs?.totales ? (
+                    <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 10, lineHeight: 15 }}>
+                      Costo teórico {fmtCurrency(detailsQ.data.theoretical_cogs.totales.total_theoretical)} vs. real {fmtCurrency(detailsQ.data.theoretical_cogs.totales.total_actual)} · varianza {fmtCurrency(detailsQ.data.theoretical_cogs.totales.variance_cogs)}
+                    </Text>
+                  ) : null}
+                </SectionCard>
+              ) : null}
+
+              {/* Nómina por posición */}
+              {detailsQ.data?.labor_por_posicion?.length ? (
+                <SectionCard title="Nómina por posición" subtitle={detailsQ.data.labor_summary ? `${fmtInt(detailsQ.data.labor_summary.total_empleados)} empleados` : undefined} icon={IconUsers}>
+                  <View style={{ gap: 6 }}>
+                    {detailsQ.data.labor_por_posicion.slice(0, 10).map((l, i) => (
+                      <View key={`l-${i}`} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <Text style={{ color: palette.dark.textDim, fontSize: 12, flex: 1 }} numberOfLines={1}>{l.posicion} · {fmtInt(l.pagos)} pagos</Text>
+                        <Text style={{ color: palette.dark.text, fontSize: 12, fontWeight: '700' }}>{fmtCurrency(l.total)}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </SectionCard>
+              ) : null}
+
+              {/* Posición financiera */}
+              {posQ.data?.posicion_financiera ? (
+                <SectionCard title="Posición financiera" subtitle="Liquidez y flujo de caja operativo" icon={IconBank}>
+                  <Row label="Capital de trabajo" value={fmtCurrency(posQ.data.posicion_financiera.capital_de_trabajo)} bold positive={n(posQ.data.posicion_financiera.capital_de_trabajo) >= 0} negative={n(posQ.data.posicion_financiera.capital_de_trabajo) < 0} />
+                  <Row label="Ratio de liquidez" value={n(posQ.data.posicion_financiera.ratio_liquidez).toFixed(2)} sub />
+                  <Row label="Ratio rápido" value={n(posQ.data.posicion_financiera.ratio_rapido).toFixed(2)} sub />
+                  <Row label="Flujo operativo (FCO)" value={fmtCurrency(posQ.data.cash_flow?.fco_total)} positive={n(posQ.data.cash_flow?.fco_total) >= 0} negative={n(posQ.data.cash_flow?.fco_total) < 0} />
+                  <Row label="Δ CxC · Δ CxP · Δ Inventario" value={`${fmtCurrency(posQ.data.cash_flow?.fco_delta_cxc)} · ${fmtCurrency(posQ.data.cash_flow?.fco_delta_cxp)} · ${fmtCurrency(posQ.data.cash_flow?.fco_delta_inv)}`} sub />
+                  <Row label="Efectivo actual" value={fmtCurrency(posQ.data.cash_flow?.cash_actual)} bold />
+                </SectionCard>
+              ) : null}
+
+              <AiInsightsCard domain="profit_loss" report={kpisQ.data ? { kpis: kpisQ.data.kpis, estado_resultados: kpisQ.data.estado_resultados, canales: channelsQ.data?.por_canal, posicion: posQ.data } : null} subtitle="Lee el P&L y te dice qué hacer" />
             </>
           )}
         </View>

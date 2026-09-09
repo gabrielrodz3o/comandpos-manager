@@ -6,7 +6,6 @@ import {
   TextInput,
   ScrollView,
   Keyboard,
-  Image,
   StatusBar,
   ActivityIndicator,
 } from 'react-native';
@@ -23,6 +22,7 @@ import { normalizeError } from '@services/apiClient';
 import { userCanAccessManager, filterActiveLocations } from '@/types/business';
 import { palette, shadow } from '@theme/colors';
 import { logger } from '@utils/logger';
+import { BrandMark3D } from '@components/brand';
 
 import { radius } from '@theme/spacing';
 
@@ -260,36 +260,12 @@ export default function LoginScreen() {
 
           <SafeAreaView edges={['top']}>
             <View style={{ alignItems: 'center', paddingTop: 30, paddingBottom: 46, paddingHorizontal: 24 }}>
-              {/* Icono real de la app, con anillo de acento */}
+              {/* Monograma 3D de la marca (el mismo de la intro), flotando sobre el degradado */}
               <Animated.View
                 entering={FadeInDown.delay(80).duration(600).springify().damping(14)}
-                style={{
-                  padding: 7,
-                  borderRadius: 30,
-                  backgroundColor: 'rgba(255,255,255,0.14)',
-                  borderWidth: 1,
-                  borderColor: 'rgba(255,255,255,0.28)',
-                }}
+                style={{ height: 150, alignItems: 'center', justifyContent: 'center' }}
               >
-                <View
-                  style={{
-                    width: 92,
-                    height: 92,
-                    borderRadius: 24,
-                    backgroundColor: '#FFFFFF',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    ...shadow.hero,
-                    shadowColor: '#02160F',
-                    shadowOpacity: 0.4,
-                  }}
-                >
-                  <Image
-                    source={require('../../assets/icon.png')}
-                    style={{ width: 78, height: 78, borderRadius: 19 }}
-                    resizeMode="cover"
-                  />
-                </View>
+                <BrandMark3D size={126} variant="idle" />
               </Animated.View>
 
               <Animated.View

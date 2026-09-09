@@ -31,7 +31,8 @@ export interface BusinessUnitAccess {
   business_unit_name?: string;
   business_unit_status?: number;
   business_unit_address?: string;
-  business_unit_image_storage?: ImageStorage | null;
+  /** URL directa (DigitalOcean), JSON string del storage legado de PocketBase, u objeto legado. */
+  business_unit_image_storage?: ImageStorage | string | null;
   business_unit_use_nfc?: boolean;
   currency_id?: number;
   locations: LocationInfo[];

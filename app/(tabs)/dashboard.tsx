@@ -18,6 +18,7 @@ import { PresetChips } from '@components/dashboard/PresetChips';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { SectionCard } from '@components/dashboard/SectionCard';
 import { TopProductsList } from '@components/dashboard/TopProductsList';
+import { AiInsightsCard } from '@components/reports/AiInsightsCard';
 import { TopCustomersList } from '@components/dashboard/TopCustomersList';
 import { AgingCards } from '@components/dashboard/AgingCards';
 import { HeatmapGrid } from '@components/dashboard/HeatmapGrid';
@@ -246,6 +247,13 @@ export default function DashboardScreen() {
                 </SectionCard>
               ) : null;
             })()}
+
+            <AiInsightsCard
+              domain="dashboard"
+              report={data ? { summary: data.summary, previous: data.previous, top_products_profit: data.top_products_profit, expense_breakdown: data.expense_breakdown, top_customers: data.top_customers } : null}
+              period={{ from: startDate, to: endDate }}
+              subtitle="Qué está pasando y qué hacer, con montos"
+            />
 
             {/* Metas del mes (locales) */}
             {periodGoal && (periodGoal.salesGoal > 0 || periodGoal.expenseBudget > 0) ? (

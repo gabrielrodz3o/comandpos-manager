@@ -11,6 +11,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { palette, shadow } from '@theme/colors';
+import { waitForIntro } from '@components/brand/introGate';
 import { IconBolt, IconGrid, IconCheckCircle, IconBot } from './icons';
 
 import { radius } from '@theme/spacing';
@@ -57,7 +58,8 @@ export const OnboardingTour: React.FC = () => {
 
   useEffect(() => {
     AsyncStorage.getItem(ONBOARDING_KEY).then((v) => {
-      if (!v) setVisible(true);
+      // En el primer arranque espera a que termine la intro 3D de marca para no taparla.
+      if (!v) void waitForIntro().then(() => setVisible(true));
     });
   }, []);
 

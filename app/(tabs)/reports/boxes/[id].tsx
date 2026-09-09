@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Card, Skeleton, LoadingState, IconAlertCircle, IconAlertTriangle, IconCard, IconCheckCircle, IconClock, type IconComponent, IconGift, IconInvoice, IconMoney, IconRefresh, IconTrend, IconUnlock, BackButton } from '@components/ui';
+import { Card, Skeleton, LoadingState, IconAlertCircle, IconAlertTriangle, IconCard, IconCheckCircle, IconClock, type IconComponent, IconGift, IconInvoice, IconMoney, IconRefresh, IconTrend, IconUnlock, BackButton, Button, IconFile, IconBell } from '@components/ui';
+import { shareBoxClosurePdf, resendBoxTelegram } from '@services/reports/boxes';
+import { showToast } from '@store/useToastStore';
 import { SectionCard } from '@components/dashboard/SectionCard';
 import { palette } from '@theme/colors';
 import { fmtCurrency, fmtInt } from '@utils/format';
@@ -105,6 +107,34 @@ export default function BoxDetailScreen() {
   const boxId = Number(id);
 
   const [tab, setTab] = useState<TabKey>('resumen');
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [tgBusy, setTgBusy] = useState(false);
+
+  const onPdf = async () => {
+    if (pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      await shareBoxClosurePdf(boxId);
+    } catch (e) {
+      showToast({ message: (e as Error)?.message ?? 'No se pudo generar el PDF.', variant: 'error' });
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+  const onTelegram = async () => {
+    if (tgBusy) return;
+    setTgBusy(true);
+    try {
+      const r = await resendBoxTelegram(boxId);
+      showToast({ message: r?.message ?? 'Reenvío solicitado.', variant: 'success' });
+    } catch (e) {
+      // 422 trae el motivo real (caja abierta / sucursal sin Telegram).
+      const msg = (e as { normalized?: { message?: string } })?.normalized?.message ?? 'No se pudo solicitar el reenvío.';
+      showToast({ message: msg, variant: 'warning' });
+    } finally {
+      setTgBusy(false);
+    }
+  };
 
   // Atrás robusto: si hay historial vuelve (con el anchor del stack siempre cae
   // en el listado de cajas); si no, navega explícitamente al listado en vez de
@@ -244,6 +274,22 @@ export default function BoxDetailScreen() {
             </View>
           ) : null}
         </View>
+
+        {/* Acciones del cierre (solo con caja cerrada) */}
+        {box && !box.is_open ? (
+          <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginBottom: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Button variant="secondary" size="sm" fullWidth loading={pdfBusy} onPress={onPdf} leftIcon={<IconFile color={palette.dark.text} size={15} />}>
+                PDF del cierre
+              </Button>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button variant="secondary" size="sm" fullWidth loading={tgBusy} onPress={onTelegram} leftIcon={<IconBell color={palette.dark.text} size={15} />}>
+                Reenviar Telegram
+              </Button>
+            </View>
+          </View>
+        ) : null}
 
         {/* Loading */}
         {detailQ.isLoading ? (

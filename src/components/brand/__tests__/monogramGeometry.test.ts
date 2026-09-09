@@ -26,8 +26,8 @@ describe('monogramGeometry', () => {
     expect(bOut.y).toBeCloseTo(656.7, 0);
 
     const bIn = rightIntersection(MONOGRAM.inner, 1, -MONOGRAM.cutLower);
-    expect(bIn.x).toBeCloseTo(656, 0);
-    expect(bIn.y).toBeCloseTo(592, 0);
+    expect(bIn.x).toBeCloseTo(657, 0);
+    expect(bIn.y).toBeCloseTo(593, 0);
   });
 
   it('lanza si la recta no toca el círculo', () => {

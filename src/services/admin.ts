@@ -12,6 +12,7 @@ import type {
   AuditTrailResponse,
 } from '@/types/admin';
 
+import { normalizeCostAnalysis } from '@utils/normalizeReports';
 const qs = (params: Record<string, unknown>): string => {
   const u = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => {
@@ -79,7 +80,7 @@ export const fetchCostAnalysis = async (p: DateRange): Promise<CostAnalysisRespo
     '/api/restaurant/reports/cost-analysis',
     { date_from: p.date_from, date_to: p.date_to, location_id: p.location_id ?? null },
   );
-  return data;
+  return normalizeCostAnalysis(data);
 };
 
 // ── Control / Auditoría ─────────────────────────────────────────────

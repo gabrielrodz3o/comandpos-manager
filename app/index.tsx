@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Redirect } from 'expo-router';
-import { View, ActivityIndicator, Text } from 'react-native';
 import { useAuthStore } from '@store/useAuthStore';
 import { useBusinessStore } from '@store/useBusinessStore';
-import { palette } from '@theme/colors';
+import { BrandIntro } from '@components/brand';
 import { logger } from '@utils/logger';
 
 export default function Index() {
   const { token, apiBaseUrl, user } = useAuthStore();
   const activeBuId = useBusinessStore((s) => s.activeBusinessUnitId);
+  // La intro de marca (continuación del splash) decide cuándo se puede redirigir:
+  // la hidratación suele tardar <300 ms; la coreografía 3D ~1.5 s.
+  const [introDone, setIntroDone] = useState(false);
 
   const [hydrated, setHydrated] = useState(
     () => useAuthStore.persist.hasHydrated() && useBusinessStore.persist.hasHydrated(),
@@ -49,13 +51,8 @@ export default function Index() {
     };
   }, [hydrated]);
 
-  if (!hydrated) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' }}>
-        <ActivityIndicator color={palette.dark.primary} size="large" />
-        <Text style={{ marginTop: 12, color: palette.dark.textMuted, fontSize: 12 }}>Cargando…</Text>
-      </View>
-    );
+  if (!hydrated || !introDone) {
+    return <BrandIntro ready={hydrated} onDone={() => setIntroDone(true)} />;
   }
 
   logger.info('[index]', 'routing', {

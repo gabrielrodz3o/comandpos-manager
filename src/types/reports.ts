@@ -542,16 +542,30 @@ export interface PlKpisResponse {
   compras: { total: number };
 }
 
+/** Día de la tendencia P&L — YA normalizado (backend: fecha/ganancia). */
 export interface PlTrendDay {
   date: string;
+  dia?: string;
+  facturas?: number;
   ventas: number;
+  costo?: number;
   gastos: number;
+  comisiones?: number;
   utilidad: number;
+}
+
+export interface PlPeriodoAnterior {
+  num_facturas: number;
+  ventas: number;
+  costo: number;
+  comisiones: number;
+  ganancia: number;
+  gastos: number;
 }
 
 export interface PlTrendsResponse {
   tendencia_diaria: PlTrendDay[];
-  periodo_anterior?: PlKpisFinancial;
+  periodo_anterior?: PlPeriodoAnterior;
 }
 
 // ────────────────────────────────────────────────────────────────────

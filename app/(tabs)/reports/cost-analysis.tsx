@@ -9,6 +9,7 @@ import { palette } from '@theme/colors';
 import { fmtCurrency, fmtPct } from '@utils/format';
 import { presetRange, RANGE_LABELS, type RangePreset } from '@utils/dates';
 import { useCostAnalysis } from '@hooks/useAdmin';
+import { AiInsightsCard } from '@components/reports/AiInsightsCard';
 import type { CostCategory, CostItem } from '@/types/admin';
 
 import { radius } from '@theme/spacing';
@@ -195,6 +196,8 @@ export default function CostAnalysisScreen() {
                   )}
                 </>
               )}
+
+              <AiInsightsCard domain="cost_analysis" endpoint="cost" report={data ?? null} period={{ from: start, to: end }} subtitle="Food cost, recetas y mermas con IA" />
             </>
           )}
         </View>

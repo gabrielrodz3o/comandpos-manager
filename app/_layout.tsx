@@ -122,8 +122,11 @@ export default function RootLayout() {
             }}
           >
             <Stack.Screen name="index" />
-            <Stack.Screen name="(auth)" />
-            <Stack.Screen name="(tabs)" />
+            {/* Cambios de "modo" (intro → auth/app, login ↔ app) con crossfade: así la intro de
+                marca se funde con la primera pantalla. La navegación interna de cada grupo
+                sigue con slide_from_right. */}
+            <Stack.Screen name="(auth)" options={{ animation: 'fade', animationDuration: 300 }} />
+            <Stack.Screen name="(tabs)" options={{ animation: 'fade', animationDuration: 300 }} />
           </Stack>
           <ToastHost />
           <AppLockGate />

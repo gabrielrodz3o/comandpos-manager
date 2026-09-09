@@ -9,6 +9,7 @@ import type {
   CategoriesResponse,
   ComparativesResponse,
 } from '@/types/reports';
+import type { SalesChannel } from '@/types/advanced';
 import {
   normalizeProductsAbc,
   normalizeCategories,
@@ -50,4 +51,10 @@ export const fetchSalesCategories = async (body: ReportQueryBody): Promise<Categ
 export const fetchSalesComparatives = async (body: ReportQueryBody): Promise<ComparativesResponse> => {
   const { data } = await api.post<RawComparativesResponse>('/api/restaurant/reports/analytics/comparatives', body);
   return normalizeComparatives(data);
+};
+
+/** Salón / delivery / llevar / plataformas — array directo del backend. */
+export const fetchSalesChannels = async (body: ReportQueryBody): Promise<SalesChannel[]> => {
+  const { data } = await api.post<SalesChannel[]>('/api/restaurant/reports/analytics/channels', body);
+  return Array.isArray(data) ? data : [];
 };

@@ -53,13 +53,33 @@ export const locName = (loc?: LocationInfo | null): string => {
 
 const POCKETBASE_DEFAULT = 'https://pocketbase.gcoderd.com';
 
-/** Construye la URL de un archivo en PocketBase. */
+/**
+ * Resuelve la URL de la imagen de una empresa.
+ * El backend puede enviar:
+ *  - una URL completa (DigitalOcean Spaces) → se devuelve tal cual;
+ *  - un string JSON con el storage legado de PocketBase → se parsea;
+ *  - el objeto de storage legado de PocketBase → se compone `/api/files/...`.
+ * Mismo comportamiento que `businessImageUrl` en la web (Nuxt).
+ */
 export const pbImageUrl = (
-  storage?: ImageStorage | null,
+  storage?: ImageStorage | string | null,
   base: string = POCKETBASE_DEFAULT,
 ): string | null => {
-  if (!storage?.collectionId || !storage?.id || !storage?.documents) return null;
-  return `${base}/api/files/${storage.collectionId}/${storage.id}/${storage.documents}`;
+  if (!storage) return null;
+  if (typeof storage === 'string') {
+    const trimmed = storage.trim();
+    if (!trimmed) return null;
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    try {
+      return pbImageUrl(JSON.parse(trimmed) as ImageStorage, base);
+    } catch {
+      return null;
+    }
+  }
+  if (!storage.collectionId || !storage.id || !storage.documents) return null;
+  let root = base.replace(/\/+$/, '');
+  if (!root.endsWith('/api')) root += '/api';
+  return `${root}/files/${storage.collectionId}/${storage.id}/${storage.documents}`;
 };
 
 /** "PEDRO ESPINAL" → "Pedro Espinal" (nombres que llegan en mayúsculas del backend). */

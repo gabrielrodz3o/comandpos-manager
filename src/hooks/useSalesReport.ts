@@ -8,6 +8,7 @@ import {
   fetchSalesLosses,
   fetchSalesCategories,
   fetchSalesComparatives,
+  fetchSalesChannels,
 } from '@services/reports/sales';
 import { logger } from '@utils/logger';
 
@@ -97,6 +98,19 @@ export const useSalesComparatives = () => {
     queryFn: () => {
       if (!body) throw new Error('No business unit');
       return fetchSalesComparatives(body);
+    },
+    enabled: !!body,
+    staleTime: 30_000,
+  });
+};
+
+export const useSalesChannels = () => {
+  const body = useReportBody();
+  return useQuery({
+    queryKey: ['sales-channels', body],
+    queryFn: () => {
+      if (!body) throw new Error('No business unit');
+      return fetchSalesChannels(body);
     },
     enabled: !!body,
     staleTime: 30_000,
