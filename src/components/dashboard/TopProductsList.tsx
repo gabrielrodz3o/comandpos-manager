@@ -4,6 +4,8 @@ import { palette } from '@theme/colors';
 import { fmtCurrency, fmtInt, fmtPct } from '@utils/format';
 import type { TopProduct } from '@/types/reports';
 
+import { radius } from '@theme/spacing';
+
 interface Props {
   data: TopProduct[];
 }
@@ -42,7 +44,7 @@ export const TopProductsList: React.FC<Props> = ({ data }) => {
                   style={{
                     width: 22,
                     height: 22,
-                    borderRadius: 6,
+                    borderRadius: radius.xs,
                     backgroundColor: palette.dark.primaryDim,
                     alignItems: 'center',
                     justifyContent: 'center',

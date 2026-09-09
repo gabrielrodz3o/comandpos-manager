@@ -2,8 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, Modal, ScrollView } from 'react-native';
 import { useBusinessStore } from '@store/useBusinessStore';
 import { palette, shadow } from '@theme/colors';
-import { Card } from '@components/ui';
+import { Card, IconCheck, IconPin, IconStore } from '@components/ui';
 import { locName } from '@utils/format';
+
+import { radius } from '@theme/spacing';
 
 interface Props {
   onChange?: () => void;
@@ -41,13 +43,13 @@ export const LocationSelector: React.FC<Props> = ({ onChange }) => {
             style={{
               width: 38,
               height: 38,
-              borderRadius: 12,
+              borderRadius: radius.sm,
               backgroundColor: palette.dark.primaryDim,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Text style={{ fontSize: 18 }}>📍</Text>
+            <IconPin color={palette.dark.primary} size={19} strokeWidth={2} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 13, fontWeight: '700', letterSpacing: -0.2 }}>
@@ -64,7 +66,7 @@ export const LocationSelector: React.FC<Props> = ({ onChange }) => {
             flexDirection: 'row',
             marginTop: 14,
             backgroundColor: palette.dark.soft,
-            borderRadius: 12,
+            borderRadius: radius.sm,
             padding: 3,
             gap: 3,
           }}
@@ -74,7 +76,7 @@ export const LocationSelector: React.FC<Props> = ({ onChange }) => {
             style={{
               flex: 1,
               paddingVertical: 9,
-              borderRadius: 10,
+              borderRadius: radius.sm,
               backgroundColor: selectedId == null ? palette.dark.surface : 'transparent',
               alignItems: 'center',
               ...(selectedId == null ? shadow.sm : shadow.none),
@@ -95,7 +97,7 @@ export const LocationSelector: React.FC<Props> = ({ onChange }) => {
             style={{
               flex: 1,
               paddingVertical: 9,
-              borderRadius: 10,
+              borderRadius: radius.sm,
               backgroundColor: selectedId != null ? palette.dark.surface : 'transparent',
               alignItems: 'center',
               flexDirection: 'row',
@@ -113,7 +115,7 @@ export const LocationSelector: React.FC<Props> = ({ onChange }) => {
             >
               Por Sucursal
             </Text>
-            <Text style={{ color: selectedId != null ? palette.dark.text : palette.dark.textDim, fontSize: 9 }}>
+            <Text style={{ color: selectedId != null ? palette.dark.text : palette.dark.textDim, fontSize: 11 }}>
               ▼
             </Text>
           </Pressable>
@@ -129,8 +131,8 @@ export const LocationSelector: React.FC<Props> = ({ onChange }) => {
             onPress={(e) => e.stopPropagation()}
             style={{
               backgroundColor: palette.dark.surface,
-              borderTopLeftRadius: 28,
-              borderTopRightRadius: 28,
+              borderTopLeftRadius: radius.xl,
+              borderTopRightRadius: radius.xl,
               paddingTop: 14,
               paddingBottom: 36,
               maxHeight: '75%',
@@ -171,7 +173,7 @@ export const LocationSelector: React.FC<Props> = ({ onChange }) => {
                       alignItems: 'center',
                       gap: 12,
                       padding: 14,
-                      borderRadius: 14,
+                      borderRadius: radius.md,
                       backgroundColor: isSelected
                         ? palette.dark.primaryDim
                         : pressed
@@ -186,7 +188,7 @@ export const LocationSelector: React.FC<Props> = ({ onChange }) => {
                       style={{
                         width: 38,
                         height: 38,
-                        borderRadius: 12,
+                        borderRadius: radius.sm,
                         backgroundColor: palette.dark.surface,
                         borderWidth: 1,
                         borderColor: palette.dark.border,
@@ -194,7 +196,7 @@ export const LocationSelector: React.FC<Props> = ({ onChange }) => {
                         justifyContent: 'center',
                       }}
                     >
-                      <Text style={{ fontSize: 18 }}>🏬</Text>
+                      <IconStore color={palette.dark.textDim} size={18} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: palette.dark.text, fontSize: 14, fontWeight: '600', letterSpacing: -0.2 }}>
@@ -207,7 +209,7 @@ export const LocationSelector: React.FC<Props> = ({ onChange }) => {
                       ) : null}
                     </View>
                     {isSelected ? (
-                      <Text style={{ color: palette.dark.primary, fontSize: 20, fontWeight: '700' }}>✓</Text>
+                      <IconCheck color={palette.dark.primary} size={20} strokeWidth={2.6} />
                     ) : null}
                   </Pressable>
                 );

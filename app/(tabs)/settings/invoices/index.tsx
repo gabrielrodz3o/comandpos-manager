@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Card, LoadingState, InlineFetchingBar, RangePickerSheet, fmtTime12 } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, RangePickerSheet, fmtTime12, IconCalendar, IconSearch, BackButton } from '@components/ui';
 import type { RangeSelection } from '@components/ui';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
@@ -20,6 +20,8 @@ import { fmtCurrency, fmtInt } from '@utils/format';
 import { useInvoicesSearchInfinite } from '@hooks/useManagement';
 import { isoDate } from '@utils/dates';
 import type { InvoiceSearchResult } from '@/types/management';
+
+import { radius } from '@theme/spacing';
 
 interface RangePreset {
   key: string;
@@ -164,20 +166,7 @@ export default function InvoicesScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Facturas
@@ -217,7 +206,7 @@ export default function InvoicesScreen() {
                     borderColor: active ? palette.dark.text : palette.dark.border,
                     paddingVertical: 8,
                     paddingHorizontal: 14,
-                    borderRadius: 999,
+                    borderRadius: radius.full,
                     opacity: pressed ? 0.85 : 1,
                   })}
                 >
@@ -248,11 +237,11 @@ export default function InvoicesScreen() {
                 borderColor: custom ? palette.dark.text : palette.dark.border,
                 paddingVertical: 8,
                 paddingHorizontal: 14,
-                borderRadius: 999,
+                borderRadius: radius.full,
                 opacity: pressed ? 0.85 : 1,
               })}
             >
-              <Text style={{ fontSize: 12 }}>📅</Text>
+              <IconCalendar color={custom ? '#FFFFFF' : palette.dark.text} size={14} strokeWidth={2} />
               <Text
                 style={{
                   color: custom ? '#FFFFFF' : palette.dark.text,
@@ -274,7 +263,7 @@ export default function InvoicesScreen() {
               flexDirection: 'row',
               alignItems: 'center',
               backgroundColor: palette.dark.surface,
-              borderRadius: 12,
+              borderRadius: radius.sm,
               borderWidth: 1,
               borderColor: palette.dark.border,
               paddingHorizontal: 14,
@@ -282,7 +271,7 @@ export default function InvoicesScreen() {
               marginBottom: 12,
             }}
           >
-            <Text style={{ fontSize: 14, marginRight: 8 }}>🔍</Text>
+            <View style={{ marginRight: 8 }}><IconSearch color={palette.dark.textMuted} size={16} /></View>
             <TextInput
               value={search}
               onChangeText={setSearch}
@@ -354,7 +343,7 @@ export default function InvoicesScreen() {
                         >
                           {inv.client_name ?? inv.customer_name ?? 'Sin cliente'}
                         </Text>
-                        <Text style={{ color: palette.dark.textMuted, fontSize: 10, marginTop: 2 }}>
+                        <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 2 }}>
                           {fmtDateTime(inv.emission_date)}
                           {inv.payment_type ? ` · ${inv.payment_type}` : ''}
                         </Text>
@@ -369,11 +358,11 @@ export default function InvoicesScreen() {
                               marginTop: 3,
                               paddingHorizontal: 7,
                               paddingVertical: 2,
-                              borderRadius: 999,
+                              borderRadius: radius.full,
                               backgroundColor: palette.dark.primaryDim,
                             }}
                           >
-                            <Text style={{ color: palette.dark.primary, fontSize: 9.5, fontWeight: '800', letterSpacing: 0.3 }}>
+                            <Text style={{ color: palette.dark.primary, fontSize: 11, fontWeight: '800', letterSpacing: 0.3 }}>
                               {inv.currency_code}
                               {typeof inv.original_amount === 'number'
                                 ? ` ${inv.original_amount.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -383,7 +372,7 @@ export default function InvoicesScreen() {
                           </View>
                         ) : null}
                         {inv.status_name ? (
-                          <Text style={{ color: palette.dark.textMuted, fontSize: 10, marginTop: 2 }}>
+                          <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 2 }}>
                             {inv.status_name}
                           </Text>
                         ) : null}
@@ -409,7 +398,7 @@ export default function InvoicesScreen() {
                       style={({ pressed }) => ({
                         paddingHorizontal: 20,
                         paddingVertical: 10,
-                        borderRadius: 999,
+                        borderRadius: radius.full,
                         backgroundColor: palette.dark.surface,
                         borderWidth: 1,
                         borderColor: palette.dark.border,

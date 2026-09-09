@@ -14,6 +14,9 @@ import {
 import { es } from 'date-fns/locale';
 import { palette } from '@theme/colors';
 import { isoDate, monthGridWeeks } from '@utils/dates';
+import { IconChevronLeft, IconChevronRight } from './icons';
+
+import { radius } from '@theme/spacing';
 
 export interface RangeSelection {
   start: string; // YYYY-MM-DD
@@ -77,7 +80,7 @@ const TimeField: React.FC<{
               style={{
                 width: 38,
                 height: 38,
-                borderRadius: 10,
+                borderRadius: radius.sm,
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: active ? palette.dark.text : palette.dark.soft,
@@ -104,7 +107,7 @@ const TimeField: React.FC<{
               style={{
                 paddingHorizontal: 12,
                 height: 34,
-                borderRadius: 9,
+                borderRadius: radius.sm,
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: active ? palette.dark.primaryDim : palette.dark.soft,
@@ -123,7 +126,7 @@ const TimeField: React.FC<{
           );
         })}
         {/* AM / PM */}
-        <View style={{ flexDirection: 'row', marginLeft: 'auto', borderRadius: 9, overflow: 'hidden', backgroundColor: palette.dark.soft }}>
+        <View style={{ flexDirection: 'row', marginLeft: 'auto', borderRadius: radius.sm, overflow: 'hidden', backgroundColor: palette.dark.soft }}>
           {(['AM', 'PM'] as const).map((p) => {
             const active = p === ampm;
             return (
@@ -200,8 +203,8 @@ export const HourRangeSheet: React.FC<HourRangeProps> = ({
           onPress={(e) => e.stopPropagation()}
           style={{
             backgroundColor: palette.dark.surface,
-            borderTopLeftRadius: 28,
-            borderTopRightRadius: 28,
+            borderTopLeftRadius: radius.xl,
+            borderTopRightRadius: radius.xl,
             paddingTop: 14,
             paddingBottom: 28,
           }}
@@ -240,7 +243,7 @@ export const HourRangeSheet: React.FC<HourRangeProps> = ({
                 marginTop: 14,
                 paddingVertical: 12,
                 paddingHorizontal: 14,
-                borderRadius: 12,
+                borderRadius: radius.sm,
                 backgroundColor: palette.dark.soft,
               }}
             >
@@ -249,13 +252,13 @@ export const HourRangeSheet: React.FC<HourRangeProps> = ({
                 style={{
                   width: 46,
                   height: 28,
-                  borderRadius: 999,
+                  borderRadius: radius.full,
                   padding: 3,
                   backgroundColor: on ? palette.dark.primary : palette.dark.borderHi,
                   alignItems: on ? 'flex-end' : 'flex-start',
                 }}
               >
-                <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFF' }} />
+                <View style={{ width: 22, height: 22, borderRadius: radius.sm, backgroundColor: '#FFF' }} />
               </View>
             </Pressable>
 
@@ -274,7 +277,7 @@ export const HourRangeSheet: React.FC<HourRangeProps> = ({
                 style={{
                   flex: 1,
                   height: 50,
-                  borderRadius: 14,
+                  borderRadius: radius.md,
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: palette.dark.soft,
@@ -289,7 +292,7 @@ export const HourRangeSheet: React.FC<HourRangeProps> = ({
                 style={{
                   flex: 1.4,
                   height: 50,
-                  borderRadius: 14,
+                  borderRadius: radius.md,
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: palette.dark.text,
@@ -373,8 +376,8 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
           onPress={(e) => e.stopPropagation()}
           style={{
             backgroundColor: palette.dark.surface,
-            borderTopLeftRadius: 28,
-            borderTopRightRadius: 28,
+            borderTopLeftRadius: radius.xl,
+            borderTopRightRadius: radius.xl,
             paddingTop: 14,
             paddingBottom: 28,
             maxHeight: '90%',
@@ -413,9 +416,9 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
                 onPress={() => setViewMonth((m) => addMonths(m, -1))}
                 accessibilityRole="button"
                 accessibilityLabel="Mes anterior"
-                style={{ width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.dark.soft }}
+                style={{ width: 36, height: 36, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.dark.soft }}
               >
-                <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '700' }}>‹</Text>
+                <IconChevronLeft color={palette.dark.text} size={20} strokeWidth={2.2} />
               </Pressable>
               <Text style={{ color: palette.dark.text, fontSize: 15, fontWeight: '700', textTransform: 'capitalize' }}>
                 {format(viewMonth, 'MMMM yyyy', { locale: es })}
@@ -424,9 +427,9 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
                 onPress={() => setViewMonth((m) => addMonths(m, 1))}
                 accessibilityRole="button"
                 accessibilityLabel="Mes siguiente"
-                style={{ width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.dark.soft }}
+                style={{ width: 36, height: 36, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.dark.soft }}
               >
-                <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '700' }}>›</Text>
+                <IconChevronRight color={palette.dark.text} size={20} strokeWidth={2.2} />
               </Pressable>
             </View>
 
@@ -462,7 +465,7 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
                           style={{
                             width: 40,
                             height: 40,
-                            borderRadius: 12,
+                            borderRadius: radius.sm,
                             alignItems: 'center',
                             justifyContent: 'center',
                             backgroundColor: edge
@@ -512,7 +515,7 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
                 marginTop: 18,
                 paddingVertical: 12,
                 paddingHorizontal: 14,
-                borderRadius: 12,
+                borderRadius: radius.sm,
                 backgroundColor: palette.dark.soft,
               }}
             >
@@ -526,13 +529,13 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
                 style={{
                   width: 46,
                   height: 28,
-                  borderRadius: 999,
+                  borderRadius: radius.full,
                   padding: 3,
                   backgroundColor: timeOn ? palette.dark.primary : palette.dark.borderHi,
                   alignItems: timeOn ? 'flex-end' : 'flex-start',
                 }}
               >
-                <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFF' }} />
+                <View style={{ width: 22, height: 22, borderRadius: radius.sm, backgroundColor: '#FFF' }} />
               </View>
             </Pressable>
 
@@ -552,7 +555,7 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
                 style={{
                   flex: 1,
                   height: 50,
-                  borderRadius: 14,
+                  borderRadius: radius.md,
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: palette.dark.soft,
@@ -568,7 +571,7 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
                 style={{
                   flex: 1.4,
                   height: 50,
-                  borderRadius: 14,
+                  borderRadius: radius.md,
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: canApply ? palette.dark.text : palette.dark.borderHi,

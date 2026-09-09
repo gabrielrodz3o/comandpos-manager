@@ -7,11 +7,13 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useAuthStore } from '@store/useAuthStore';
 import { useBusinessStore } from '@store/useBusinessStore';
 import { palette, shadow } from '@theme/colors';
-import { Card } from '@components/ui';
+import { Card, IconChevronRight, IconX } from '@components/ui';
 import { buName, pbImageUrl } from '@utils/format';
 import { logger } from '@utils/logger';
 import type { BusinessUnitAccess } from '@/types/business';
 import { filterActiveLocations } from '@/types/business';
+
+import { radius } from '@theme/spacing';
 
 const BRAND_DEEP = '#075E47';
 const BRAND_MID = '#0E8A63';
@@ -133,7 +135,7 @@ export default function SelectBusinessScreen() {
             alignItems: 'center',
             gap: 10,
             backgroundColor: palette.dark.soft,
-            borderRadius: 14,
+            borderRadius: radius.md,
             paddingHorizontal: 14,
             height: 48,
           }}
@@ -151,7 +153,7 @@ export default function SelectBusinessScreen() {
           />
           {query.length > 0 ? (
             <Pressable onPress={() => setQuery('')} hitSlop={10}>
-              <Text style={{ color: palette.dark.textDim, fontSize: 16, fontWeight: '700' }}>✕</Text>
+              <IconX color={palette.dark.textDim} size={16} strokeWidth={2.4} />
             </Pressable>
           ) : null}
         </View>
@@ -223,7 +225,7 @@ export default function SelectBusinessScreen() {
                         justifyContent: 'center',
                       }}
                     >
-                      <Text style={{ color: BRAND_MID, fontSize: 15, fontWeight: '800' }}>›</Text>
+                      <IconChevronRight color={BRAND_MID} size={15} strokeWidth={2.6} />
                     </View>
                   </View>
                 </Card>

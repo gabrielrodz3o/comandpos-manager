@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Card, LoadingState } from '@components/ui';
+import { Card, LoadingState, IconCheck, IconCheckCircle, BackButton } from '@components/ui';
 import { palette, shadow, tint } from '@theme/colors';
 import { fmtCurrency, fmtInt, locName } from '@utils/format';
 import { isoDate } from '@utils/dates';
@@ -20,6 +20,8 @@ import { useEffectiveLocationId } from '@hooks/useEffectiveLocationId';
 import { useAuthStore } from '@store/useAuthStore';
 import { useBusinessStore } from '@store/useBusinessStore';
 import { useDayClosureStore, type DayClosureRecord } from '@store/useDayClosureStore';
+
+import { radius } from '@theme/spacing';
 
 const fmtClock = (iso: string) =>
   new Date(iso).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' });
@@ -117,20 +119,7 @@ export default function DayClosureScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => (step === 1 ? router.back() : setStep((s) => (s - 1) as Step))}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => (step === 1 ? router.back() : setStep((s) => (s - 1) as Step))} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
               CIERRE DEL DÍA · PASO {step}/3
@@ -194,7 +183,7 @@ export default function DayClosureScreen() {
                     <Text
                       style={{
                         color: palette.dark.textMuted,
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: '700',
                         letterSpacing: 1,
                       }}
@@ -229,10 +218,10 @@ export default function DayClosureScreen() {
                           flex: 1,
                           backgroundColor: tint.emerald.bg,
                           padding: 12,
-                          borderRadius: 12,
+                          borderRadius: radius.sm,
                         }}
                       >
-                        <Text style={{ color: tint.emerald.text, fontSize: 10, fontWeight: '700' }}>
+                        <Text style={{ color: tint.emerald.text, fontSize: 11, fontWeight: '700' }}>
                           CERRADAS
                         </Text>
                         <Text style={{ color: tint.emerald.text, fontSize: 22, fontWeight: '800', marginTop: 4 }}>
@@ -244,13 +233,13 @@ export default function DayClosureScreen() {
                           flex: 1,
                           backgroundColor: openBoxes > 0 ? tint.yellow.bg : palette.dark.soft,
                           padding: 12,
-                          borderRadius: 12,
+                          borderRadius: radius.sm,
                         }}
                       >
                         <Text
                           style={{
                             color: openBoxes > 0 ? tint.yellow.text : palette.dark.textMuted,
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: '700',
                           }}
                         >
@@ -270,7 +259,7 @@ export default function DayClosureScreen() {
                     </View>
                     {openBoxes > 0 ? (
                       <Text style={{ color: palette.dark.warning, fontSize: 11, marginTop: 10, fontWeight: '600' }}>
-                        ⚠️ Hay {openBoxes} caja(s) sin cerrar. Ciérralas antes de continuar.
+                        Hay {openBoxes} caja(s) sin cerrar. Ciérralas antes de continuar.
                       </Text>
                     ) : null}
                   </Card>
@@ -305,7 +294,7 @@ export default function DayClosureScreen() {
                     style={{
                       width: 24,
                       height: 24,
-                      borderRadius: 6,
+                      borderRadius: radius.xs,
                       borderWidth: 2,
                       borderColor: c.checked ? palette.dark.primary : palette.dark.border,
                       backgroundColor: c.checked ? palette.dark.primary : 'transparent',
@@ -314,7 +303,7 @@ export default function DayClosureScreen() {
                     }}
                   >
                     {c.checked ? (
-                      <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900' }}>✓</Text>
+                      <IconCheck color="#FFFFFF" size={14} strokeWidth={3} />
                     ) : null}
                   </View>
                   <View style={{ flex: 1 }}>
@@ -329,7 +318,7 @@ export default function DayClosureScreen() {
                       {c.label}
                     </Text>
                     {c.required ? (
-                      <Text style={{ color: palette.dark.danger, fontSize: 10, fontWeight: '700', marginTop: 2 }}>
+                      <Text style={{ color: palette.dark.danger, fontSize: 11, fontWeight: '700', marginTop: 2 }}>
                         REQUERIDO
                       </Text>
                     ) : null}
@@ -356,7 +345,7 @@ export default function DayClosureScreen() {
                 style={{
                   borderWidth: 1,
                   borderColor: palette.dark.border,
-                  borderRadius: 12,
+                  borderRadius: radius.sm,
                   padding: 14,
                   minHeight: 120,
                   textAlignVertical: 'top',
@@ -385,7 +374,7 @@ export default function DayClosureScreen() {
                   marginBottom: 24,
                 }}
               >
-                <Text style={{ fontSize: 50 }}>✅</Text>
+                <IconCheckCircle color={palette.dark.primary} size={48} strokeWidth={1.8} />
               </View>
               <Text style={{ color: palette.dark.text, fontSize: 24, fontWeight: '800', letterSpacing: -0.6 }}>
                 ¡Día cerrado!
@@ -407,7 +396,7 @@ export default function DayClosureScreen() {
                   marginTop: 32,
                   height: 50,
                   paddingHorizontal: 28,
-                  borderRadius: 14,
+                  borderRadius: radius.md,
                   backgroundColor: palette.dark.text,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -453,7 +442,7 @@ export default function DayClosureScreen() {
               flex: 1,
               backgroundColor: palette.dark.primary,
               height: 52,
-              borderRadius: 14,
+              borderRadius: radius.md,
               alignItems: 'center',
               justifyContent: 'center',
               opacity:
@@ -465,7 +454,7 @@ export default function DayClosureScreen() {
               <ActivityIndicator color="#FFFFFF" size="small" />
             ) : (
               <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '700' }}>
-                {step === 3 ? '✓ Cerrar día' : 'Continuar'}
+                {step === 3 ? 'Cerrar día' : 'Continuar'}
               </Text>
             )}
           </Pressable>
@@ -477,7 +466,7 @@ export default function DayClosureScreen() {
 
 const Mini: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <View style={{ flex: 1 }}>
-    <Text style={{ color: palette.dark.textMuted, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 }}>
+    <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
       {label.toUpperCase()}
     </Text>
     <Text style={{ color: palette.dark.text, fontSize: 14, fontWeight: '700', marginTop: 3 }}>

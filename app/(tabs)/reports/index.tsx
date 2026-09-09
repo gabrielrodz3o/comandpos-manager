@@ -2,8 +2,10 @@ import React from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Card, IconCart, IconUsers, IconMoney, IconTrend, IconInvoice } from '@components/ui';
+import { Card, IconCart, IconUsers, IconMoney, IconTrend, IconInvoice, IconChevronRight } from '@components/ui';
 import { palette, tint } from '@theme/colors';
+
+import { radius } from '@theme/spacing';
 
 interface ReportItem {
   key: string;
@@ -12,19 +14,22 @@ interface ReportItem {
   description: string;
   icon: React.ReactNode;
   tint: string;
+  group: 'Ventas' | 'Finanzas' | 'Control';
   comingSoon?: boolean;
 }
 
+const GROUPS: ReportItem['group'][] = ['Ventas', 'Finanzas', 'Control'];
+
 const REPORTS: ReportItem[] = [
-  { key: 'sales',              href: '/(tabs)/reports/sales',          title: 'Ventas',           description: 'Resumen, productos, pagos y caja', icon: <IconCart color={tint.emerald.fg} size={22} />, tint: tint.emerald.bg },
-  { key: 'waiter-sales',       href: '/(tabs)/reports/waiter-sales',   title: 'Por Mesero',       description: 'Performance del equipo de salón',  icon: <IconUsers color={tint.blue.fg} size={22} />, tint: tint.blue.bg },
-  { key: 'tips-analysis',      href: '/(tabs)/reports/tips-analysis',  title: 'Propinas',         description: 'Análisis y distribución',          icon: <IconMoney color={tint.amber.fg} size={22} />, tint: tint.amber.bg },
-  { key: 'profit-loss',        href: '/(tabs)/reports/profit-loss',        title: 'Estado de Resultados', description: 'P&L del período',                  icon: <IconTrend color={tint.violet.fg} size={22} />, tint: tint.violet.bg },
-  { key: 'cost-analysis',      href: '/(tabs)/reports/cost-analysis',      title: 'Análisis de Costos',   description: 'Food cost, margen y rentabilidad', icon: <IconTrend color={tint.cyan.fg} size={22} />, tint: tint.cyan.bg },
-  { key: 'cash-position',      href: '/(tabs)/reports/cash-position',      title: 'Posición de Efectivo', description: 'Cajas, bóveda y bancos consolidados', icon: <IconMoney color={tint.green.fg} size={22} />, tint: tint.emerald.bg },
-  { key: 'purchases-expenses', href: '/(tabs)/reports/purchases-expenses', title: 'Compras y Gastos',     description: 'Proveedores y categorías',         icon: <IconInvoice color={tint.pink.fg} size={22} />, tint: tint.pink.bg },
-  { key: 'control',            href: '/(tabs)/reports/control',            title: 'Control / Auditoría',  description: 'Descuentos, cortesías, anulados, precios', icon: <IconInvoice color={tint.red.fg} size={22} />, tint: tint.red.bg },
-  { key: 'boxes',              href: '/(tabs)/reports/boxes',              title: 'Cajas',                description: 'Aperturas, cierres y diferencias', icon: <IconMoney color={tint.teal.fg} size={22} />, tint: tint.teal.bg },
+  { key: 'sales',              href: '/(tabs)/reports/sales',          title: 'Ventas',           description: 'Resumen, productos, pagos y caja', icon: <IconCart color={tint.emerald.fg} size={22} />, tint: tint.emerald.bg, group: 'Ventas' },
+  { key: 'waiter-sales',       href: '/(tabs)/reports/waiter-sales',   title: 'Por Mesero',       description: 'Performance del equipo de salón',  icon: <IconUsers color={tint.blue.fg} size={22} />, tint: tint.blue.bg, group: 'Ventas' },
+  { key: 'tips-analysis',      href: '/(tabs)/reports/tips-analysis',  title: 'Propinas',         description: 'Análisis y distribución',          icon: <IconMoney color={tint.amber.fg} size={22} />, tint: tint.amber.bg, group: 'Ventas' },
+  { key: 'profit-loss',        href: '/(tabs)/reports/profit-loss',        title: 'Estado de Resultados', description: 'P&L del período',                  icon: <IconTrend color={tint.violet.fg} size={22} />, tint: tint.violet.bg, group: 'Finanzas' },
+  { key: 'cost-analysis',      href: '/(tabs)/reports/cost-analysis',      title: 'Análisis de Costos',   description: 'Food cost, margen y rentabilidad', icon: <IconTrend color={tint.cyan.fg} size={22} />, tint: tint.cyan.bg, group: 'Finanzas' },
+  { key: 'cash-position',      href: '/(tabs)/reports/cash-position',      title: 'Posición de Efectivo', description: 'Cajas, bóveda y bancos consolidados', icon: <IconMoney color={tint.green.fg} size={22} />, tint: tint.emerald.bg, group: 'Finanzas' },
+  { key: 'purchases-expenses', href: '/(tabs)/reports/purchases-expenses', title: 'Compras y Gastos',     description: 'Proveedores y categorías',         icon: <IconInvoice color={tint.pink.fg} size={22} />, tint: tint.pink.bg, group: 'Finanzas' },
+  { key: 'control',            href: '/(tabs)/reports/control',            title: 'Control / Auditoría',  description: 'Descuentos, cortesías, anulados, precios', icon: <IconInvoice color={tint.red.fg} size={22} />, tint: tint.red.bg, group: 'Control' },
+  { key: 'boxes',              href: '/(tabs)/reports/boxes',              title: 'Cajas',                description: 'Aperturas, cierres y diferencias', icon: <IconMoney color={tint.teal.fg} size={22} />, tint: tint.teal.bg, group: 'Control' },
 ];
 
 export default function ReportsIndex() {
@@ -39,64 +44,70 @@ export default function ReportsIndex() {
           Selecciona un reporte para ver el detalle.
         </Text>
 
-        <View style={{ gap: 10 }}>
-          {REPORTS.map((r) => (
-            <Pressable
-              key={r.key}
-              onPress={() => {
-                if (r.href) router.push(r.href);
-              }}
-              disabled={!r.href}
-              accessibilityRole="button"
-              accessibilityLabel={`${r.title}. ${r.description}`}
-              accessibilityState={{ disabled: !r.href }}
-              style={({ pressed }) => ({ opacity: pressed && r.href ? 0.85 : r.href ? 1 : 0.55 })}
-            >
-              <Card variant="default">
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                  <View
-                    style={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: 14,
-                      backgroundColor: r.tint,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {r.icon}
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Text style={{ color: palette.dark.text, fontSize: 15, fontWeight: '600', letterSpacing: -0.3 }}>
-                        {r.title}
-                      </Text>
-                      {r.comingSoon ? (
-                        <View
-                          style={{
-                            backgroundColor: palette.dark.soft,
-                            paddingHorizontal: 6,
-                            paddingVertical: 2,
-                            borderRadius: 6,
-                          }}
-                        >
-                          <Text style={{ color: palette.dark.textMuted, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 }}>
-                            PRONTO
+        {GROUPS.map((g) => (
+          <View key={g} style={{ marginBottom: 22 }}>
+            <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 10 }}>
+              {g.toUpperCase()}
+            </Text>
+            <View style={{ gap: 10 }}>
+              {REPORTS.filter((r) => r.group === g).map((r) => (
+                <Pressable
+                  key={r.key}
+                  onPress={() => {
+                    if (r.href) router.push(r.href);
+                  }}
+                  disabled={!r.href}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${r.title}. ${r.description}`}
+                  accessibilityState={{ disabled: !r.href }}
+                  style={({ pressed }) => ({ opacity: pressed && r.href ? 0.85 : r.href ? 1 : 0.55 })}
+                >
+                  <Card variant="default">
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                      <View
+                        style={{
+                          width: 48,
+                          height: 48,
+                          borderRadius: radius.md,
+                          backgroundColor: r.tint,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        {r.icon}
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <Text style={{ color: palette.dark.text, fontSize: 15, fontWeight: '600', letterSpacing: -0.3 }}>
+                            {r.title}
                           </Text>
+                          {r.comingSoon ? (
+                            <View
+                              style={{
+                                backgroundColor: palette.dark.soft,
+                                paddingHorizontal: 6,
+                                paddingVertical: 2,
+                                borderRadius: radius.xs,
+                              }}
+                            >
+                              <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
+                                PRONTO
+                              </Text>
+                            </View>
+                          ) : null}
                         </View>
-                      ) : null}
+                        <Text style={{ color: palette.dark.textDim, fontSize: 12, marginTop: 2, fontWeight: '400' }}>
+                          {r.description}
+                        </Text>
+                      </View>
+                      <IconChevronRight color={palette.dark.textMuted} size={18} />
                     </View>
-                    <Text style={{ color: palette.dark.textDim, fontSize: 12, marginTop: 2, fontWeight: '400' }}>
-                      {r.description}
-                    </Text>
-                  </View>
-                  <Text style={{ color: palette.dark.textMuted, fontSize: 22 }}>›</Text>
-                </View>
-              </Card>
-            </Pressable>
-          ))}
-        </View>
-
+                  </Card>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ))}
       </ScrollView>
     </SafeAreaView>
   );

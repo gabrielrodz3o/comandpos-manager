@@ -4,6 +4,8 @@ import { palette } from '@theme/colors';
 import { fmtCurrency, fmtInt, fmtPct } from '@utils/format';
 import type { ComparativeChange } from '@/types/reports';
 
+import { radius } from '@theme/spacing';
+
 interface Props {
   title: string;
   data?: ComparativeChange;
@@ -46,7 +48,7 @@ const MetricRow: React.FC<{
             backgroundColor: isUp ? '#ECFDF5' : '#FEF2F2',
             paddingHorizontal: 6,
             paddingVertical: 2,
-            borderRadius: 6,
+            borderRadius: radius.xs,
             minWidth: 56,
             alignItems: 'center',
           }}
@@ -54,7 +56,7 @@ const MetricRow: React.FC<{
           <Text
             style={{
               color: isUp ? palette.dark.success : palette.dark.danger,
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: '800',
             }}
           >
@@ -79,7 +81,7 @@ export const ComparativesCard: React.FC<Props> = ({ title, data }) => {
       <Text
         style={{
           color: palette.dark.textMuted,
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: '700',
           letterSpacing: 1,
           marginBottom: 6,

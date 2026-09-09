@@ -10,6 +10,8 @@ import { fmtCurrency } from '@utils/format';
 import { useBoxesList } from '@hooks/useBoxes';
 import type { BoxAmount } from '@/types/reports';
 
+import { radius } from '@theme/spacing';
+
 const totalAmount = (amounts: BoxAmount[] | null, key: 'amount_opened' | 'amount_closed'): number => {
   if (!amounts?.length) return 0;
   return amounts.reduce((sum, a) => sum + Number(a[key] ?? 0), 0);
@@ -89,13 +91,13 @@ export default function BoxesIndex() {
                               backgroundColor: b.is_open ? '#FEF3C7' : palette.dark.primaryDim,
                               paddingHorizontal: 7,
                               paddingVertical: 2,
-                              borderRadius: 6,
+                              borderRadius: radius.xs,
                             }}
                           >
                             <Text
                               style={{
                                 color: b.is_open ? '#92400E' : palette.dark.success,
-                                fontSize: 9,
+                                fontSize: 11,
                                 fontWeight: '800',
                                 letterSpacing: 0.5,
                               }}
@@ -117,7 +119,7 @@ export default function BoxesIndex() {
                         <Text style={{ color: palette.dark.text, fontSize: 14, fontWeight: '700' }}>
                           {fmtCurrency(b.is_open ? opened : closed, 'DOP', 2)}
                         </Text>
-                        <Text style={{ color: palette.dark.textMuted, fontSize: 10, marginTop: 2 }}>
+                        <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 2 }}>
                           {b.is_open ? 'apertura' : 'cierre · ver detalle'}
                         </Text>
                       </View>

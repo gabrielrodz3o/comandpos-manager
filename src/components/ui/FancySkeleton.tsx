@@ -3,6 +3,8 @@ import { View } from 'react-native';
 import { palette } from '@theme/colors';
 import { Skeleton } from './Skeleton';
 
+import { radius } from '@theme/spacing';
+
 /**
  * Skeleton "realista" — imita la estructura de un KPI card o lista para que
  * el usuario perciba el contenido antes de cargar.
@@ -12,7 +14,7 @@ export const KpiCardSkeleton: React.FC = () => (
     style={{
       flex: 1,
       backgroundColor: palette.dark.surface,
-      borderRadius: 18,
+      borderRadius: radius.lg,
       padding: 16,
       borderWidth: 1,
       borderColor: palette.dark.border,
@@ -84,7 +86,7 @@ export const ChartSkeleton: React.FC<{ height?: number }> = ({ height = 200 }) =
   <View
     style={{
       backgroundColor: palette.dark.surface,
-      borderRadius: 18,
+      borderRadius: radius.lg,
       borderWidth: 1,
       borderColor: palette.dark.border,
       padding: 18,

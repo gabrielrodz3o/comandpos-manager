@@ -11,13 +11,15 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconAlertCircle, IconAlertTriangle, IconBox, type IconComponent, IconFlame, BackButton } from '@components/ui';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
 import { palette } from '@theme/colors';
 import { fmtCurrency, fmtInt } from '@utils/format';
 import { usePurchaseSuggestions, useApproveSuggestion } from '@hooks/useApprovals';
 import type { PurchaseSuggestion, SuggestionStatus } from '@/types/approvals';
+
+import { radius } from '@theme/spacing';
 
 const STATUS_STYLE: Record<string, { label: string; color: string; bg: string }> = {
   PENDING: { label: 'Pendiente', color: '#92400E', bg: '#FEF3C7' },
@@ -26,12 +28,12 @@ const STATUS_STYLE: Record<string, { label: string; color: string; bg: string }>
   EXPIRED: { label: 'Expirada', color: '#5C5C66', bg: '#F5F5F7' },
 };
 
-const URGENCY_STYLE: Record<number, { label: string; color: string; bg: string; emoji: string }> = {
-  1: { label: 'Crítica', color: '#FFFFFF', bg: '#EF4444', emoji: '🚨' },
-  2: { label: 'Alta', color: '#FFFFFF', bg: '#F97316', emoji: '🔥' },
-  3: { label: 'Media', color: '#92400E', bg: '#FEF3C7', emoji: '⚠️' },
-  4: { label: 'Baja', color: '#5C5C66', bg: '#F5F5F7', emoji: '' },
-  5: { label: 'Sin urgencia', color: '#9B9BA3', bg: '#F5F5F7', emoji: '' },
+const URGENCY_STYLE: Record<number, { label: string; color: string; bg: string; icon: IconComponent | null }> = {
+  1: { label: 'Crítica', color: '#FFFFFF', bg: '#EF4444', icon: IconAlertCircle },
+  2: { label: 'Alta', color: '#FFFFFF', bg: '#F97316', icon: IconFlame },
+  3: { label: 'Media', color: '#92400E', bg: '#FEF3C7', icon: IconAlertTriangle },
+  4: { label: 'Baja', color: '#5C5C66', bg: '#F5F5F7', icon: null },
+  5: { label: 'Sin urgencia', color: palette.dark.textMuted, bg: '#F5F5F7', icon: null },
 };
 
 const TABS: { k: SuggestionStatus | 'ALL'; label: string }[] = [
@@ -106,20 +108,7 @@ export default function PurchaseSuggestionsScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Sugerencias de compra
@@ -151,7 +140,7 @@ export default function PurchaseSuggestionsScreen() {
                   borderColor: active ? palette.dark.text : palette.dark.border,
                   paddingVertical: 8,
                   paddingHorizontal: 14,
-                  borderRadius: 999,
+                  borderRadius: radius.full,
                   opacity: pressed ? 0.85 : 1,
                 })}
               >
@@ -186,7 +175,7 @@ export default function PurchaseSuggestionsScreen() {
           ) : suggestions.length === 0 ? (
             <Card>
               <Text style={{ color: palette.dark.text, fontSize: 14, fontWeight: '700', textAlign: 'center' }}>
-                {filter === 'PENDING' ? '✅ Sin sugerencias pendientes' : 'Sin sugerencias'}
+                {filter === 'PENDING' ? 'Sin sugerencias pendientes' : 'Sin sugerencias'}
               </Text>
               <Text style={{ color: palette.dark.textDim, fontSize: 12, textAlign: 'center', marginTop: 4 }}>
                 {filter === 'PENDING'
@@ -207,13 +196,13 @@ export default function PurchaseSuggestionsScreen() {
                       style={{
                         width: 44,
                         height: 44,
-                        borderRadius: 12,
+                        borderRadius: radius.sm,
                         backgroundColor: urg.bg,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      <Text style={{ fontSize: 18 }}>{urg.emoji || '📦'}</Text>
+                      {urg.icon ? <urg.icon color={urg.color} size={20} strokeWidth={2.2} /> : <IconBox color={palette.dark.textDim} size={20} />}
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text
@@ -233,10 +222,10 @@ export default function PurchaseSuggestionsScreen() {
                             backgroundColor: urg.bg,
                             paddingHorizontal: 7,
                             paddingVertical: 2,
-                            borderRadius: 6,
+                            borderRadius: radius.xs,
                           }}
                         >
-                          <Text style={{ color: urg.color, fontSize: 9, fontWeight: '800', letterSpacing: 0.3 }}>
+                          <Text style={{ color: urg.color, fontSize: 11, fontWeight: '800', letterSpacing: 0.3 }}>
                             {urg.label.toUpperCase()}
                           </Text>
                         </View>
@@ -245,10 +234,10 @@ export default function PurchaseSuggestionsScreen() {
                             backgroundColor: sty.bg,
                             paddingHorizontal: 7,
                             paddingVertical: 2,
-                            borderRadius: 6,
+                            borderRadius: radius.xs,
                           }}
                         >
-                          <Text style={{ color: sty.color, fontSize: 9, fontWeight: '800', letterSpacing: 0.3 }}>
+                          <Text style={{ color: sty.color, fontSize: 11, fontWeight: '800', letterSpacing: 0.3 }}>
                             {sty.label.toUpperCase()}
                           </Text>
                         </View>
@@ -261,37 +250,37 @@ export default function PurchaseSuggestionsScreen() {
                       flexDirection: 'row',
                       marginTop: 12,
                       backgroundColor: palette.dark.soft,
-                      borderRadius: 10,
+                      borderRadius: radius.sm,
                       padding: 10,
                       gap: 12,
                     }}
                   >
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: palette.dark.textMuted, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 }}>
+                      <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
                         STOCK
                       </Text>
                       <Text style={{ color: palette.dark.text, fontSize: 16, fontWeight: '800', marginTop: 2 }}>
                         {fmtInt(s.current_stock)}
                       </Text>
                       {s.min_level != null ? (
-                        <Text style={{ color: palette.dark.textMuted, fontSize: 9, marginTop: 1 }}>
+                        <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 1 }}>
                           mín {fmtInt(s.min_level)}
                         </Text>
                       ) : null}
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: palette.dark.textMuted, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 }}>
+                      <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
                         SUGERIDO
                       </Text>
                       <Text style={{ color: palette.dark.primary, fontSize: 16, fontWeight: '800', marginTop: 2 }}>
                         +{fmtInt(s.suggested_quantity)}
                       </Text>
-                      <Text style={{ color: palette.dark.textMuted, fontSize: 9, marginTop: 1 }}>
+                      <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 1 }}>
                         @ {fmtCurrency(s.suggested_price)}
                       </Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: palette.dark.textMuted, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 }}>
+                      <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
                         TOTAL
                       </Text>
                       <Text style={{ color: palette.dark.text, fontSize: 16, fontWeight: '800', marginTop: 2 }}>
@@ -303,22 +292,22 @@ export default function PurchaseSuggestionsScreen() {
                   <View style={{ marginTop: 10, gap: 4 }}>
                     {s.suggested_supplier_name ? (
                       <Text style={{ color: palette.dark.textDim, fontSize: 11 }}>
-                        🏢 {s.suggested_supplier_name}
+                        Proveedor: {s.suggested_supplier_name}
                       </Text>
                     ) : null}
                     {s.warehouse_name ? (
                       <Text style={{ color: palette.dark.textDim, fontSize: 11 }}>
-                        📍 {s.warehouse_name}
+                        Almacén: {s.warehouse_name}
                       </Text>
                     ) : null}
                     {s.estimated_stockout_date ? (
                       <Text style={{ color: palette.dark.warning, fontSize: 11, fontWeight: '600' }}>
-                        ⏰ Stock se agota: {fmtDateShort(s.estimated_stockout_date)}
+                        Stock se agota: {fmtDateShort(s.estimated_stockout_date)}
                       </Text>
                     ) : null}
                     {s.reason ? (
                       <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontStyle: 'italic' }} numberOfLines={2}>
-                        💡 {s.reason}
+                        {s.reason}
                       </Text>
                     ) : null}
                   </View>
@@ -331,7 +320,7 @@ export default function PurchaseSuggestionsScreen() {
                         marginTop: 12,
                         backgroundColor: palette.dark.primary,
                         height: 42,
-                        borderRadius: 12,
+                        borderRadius: radius.sm,
                         alignItems: 'center',
                         justifyContent: 'center',
                         flexDirection: 'row',
@@ -343,7 +332,7 @@ export default function PurchaseSuggestionsScreen() {
                         <ActivityIndicator color="#FFFFFF" size="small" />
                       ) : (
                         <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>
-                          ✓ Aprobar compra
+                          Aprobar compra
                         </Text>
                       )}
                     </Pressable>

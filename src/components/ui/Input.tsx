@@ -2,6 +2,8 @@ import React, { forwardRef } from 'react';
 import { TextInput, TextInputProps, View, Text } from 'react-native';
 import { palette } from '@theme/colors';
 
+import { radius } from '@theme/spacing';
+
 interface InputProps extends TextInputProps {
   label?: string;
   error?: string;
@@ -24,7 +26,7 @@ export const Input = forwardRef<TextInput, InputProps>(
             flexDirection: 'row',
             alignItems: 'center',
             backgroundColor: c.surface,
-            borderRadius: 14,
+            borderRadius: radius.md,
             borderWidth: 1,
             borderColor: error ? c.danger : c.border,
             paddingHorizontal: 16,

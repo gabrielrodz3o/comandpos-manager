@@ -5,6 +5,8 @@ import { palette } from '@theme/colors';
 import { PresetChips } from '@components/dashboard/PresetChips';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 
+import { BackButton } from '@components/ui';
+
 interface Props {
   title: string;
   subtitle?: string;
@@ -27,20 +29,7 @@ export const ReportHeader: React.FC<Props> = ({ title, subtitle, showLocation = 
           gap: 12,
         }}
       >
-        <Pressable
-          onPress={() => router.back()}
-          style={({ pressed }) => ({
-            width: 38,
-            height: 38,
-            borderRadius: 12,
-            backgroundColor: palette.dark.soft,
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-        </Pressable>
+        <BackButton onPress={() => router.back()} />
         <View style={{ flex: 1 }}>
           <Text
             style={{

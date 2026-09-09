@@ -18,10 +18,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { palette } from '@/theme/colors';
+import { IconMic, IconStop, IconArrowUp } from '@/components/ui/icons';
 import { fontSize, fontWeight } from '@/theme/typography';
 import { useComandiText, useComandiVoice, useComandiExecute, useComandiReject } from '@/hooks/useComandi';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import type { PendingAction, Turn } from '@/services/comandiChat';
+
+import { radius } from '@/theme/spacing';
 
 const c = palette.dark;
 const LOGO = require('../../assets/comandi.png');
@@ -111,7 +114,7 @@ export default function ComandiScreen() {
         const res = await textMut.mutateAsync({ question, history: h, period });
         applyAnswer(aId, res);
       } catch (e: any) {
-        patch(aId, { text: `⚠️ ${e?.response?.data?.message || e?.message || 'No se pudo responder'}` });
+        patch(aId, { text: `${e?.response?.data?.message || e?.message || 'No se pudo responder'}` });
       } finally {
         scrollDown();
       }
@@ -139,7 +142,7 @@ export default function ComandiScreen() {
         if (res?.transcript) patch(userId, { text: res.transcript });
         applyAnswer(aId, res);
       } catch (e: any) {
-        patch(aId, { text: `⚠️ ${e?.response?.data?.message || e?.message || 'No se pudo procesar la voz'}` });
+        patch(aId, { text: `${e?.response?.data?.message || e?.message || 'No se pudo procesar la voz'}` });
       } finally {
         scrollDown();
       }
@@ -154,9 +157,9 @@ export default function ComandiScreen() {
       patch(m.id, { actState: 'busy' });
       try {
         const r = await execMut.mutateAsync(m.pending.token);
-        patch(m.id, { actState: 'done', actMsg: r?.already ? 'Ya estaba hecho.' : '✅ Hecho.' });
+        patch(m.id, { actState: 'done', actMsg: r?.already ? 'Ya estaba hecho.' : 'Hecho.' });
       } catch (e: any) {
-        patch(m.id, { actState: 'error', actMsg: `⚠️ ${e?.response?.data?.message || 'No se pudo ejecutar'}` });
+        patch(m.id, { actState: 'error', actMsg: `${e?.response?.data?.message || 'No se pudo ejecutar'}` });
       }
     },
     [execMut],
@@ -188,7 +191,7 @@ export default function ComandiScreen() {
           <Text style={s.subtitle}>Tu copiloto del negocio</Text>
         </View>
         <Pressable style={s.briefBtn} onPress={briefing} disabled={busy}>
-          <Text style={s.briefBtnText}>✦ Briefing</Text>
+          <Text style={s.briefBtnText}>Briefing</Text>
         </Pressable>
       </View>
 
@@ -201,7 +204,7 @@ export default function ComandiScreen() {
           {messages.length === 0 && (
             <View style={s.empty}>
               <Text style={s.emptyTitle}>Pregúntame lo que sea de tu negocio</Text>
-              <Text style={s.emptyHint}>Escribe o envía una nota de voz 🎙️</Text>
+              <Text style={s.emptyHint}>Escribe o envía una nota de voz</Text>
               <View style={s.chips}>
                 {CHIPS.map((ch) => (
                   <Pressable key={ch} style={s.chip} onPress={() => send(ch)}>
@@ -216,10 +219,10 @@ export default function ComandiScreen() {
             m.role === 'user' ? (
               <View key={m.id} style={s.rowEnd}>
                 <View style={[s.bubble, s.userBubble]}>
-                  <Text style={s.userText}>
-                    {m.voice ? '🎙️  ' : ''}
-                    {m.text}
-                  </Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
+                    {m.voice ? <IconMic color="#FFFFFF" size={14} strokeWidth={2.2} /> : null}
+                    <Text style={[s.userText, { flexShrink: 1 }]}>{m.text}</Text>
+                  </View>
                 </View>
               </View>
             ) : (
@@ -227,11 +230,11 @@ export default function ComandiScreen() {
                 <Image source={LOGO} style={s.aiAvatar} resizeMode="contain" />
                 <View style={[s.bubble, s.aiBubble]}>
                   {m.text ? <Text style={s.aiText}>{m.text}</Text> : <ActivityIndicator size="small" color={c.primary} />}
-                  {!!m.tools && m.tools > 0 && <Text style={s.tools}>🔧 consultó {m.tools} reporte(s)</Text>}
+                  {!!m.tools && m.tools > 0 && <Text style={s.tools}>Consultó {m.tools} reporte(s)</Text>}
 
                   {m.pending && (
                     <View style={s.action}>
-                      <Text style={s.actionHead}>🛡️ Acción pendiente</Text>
+                      <Text style={s.actionHead}>Acción pendiente</Text>
                       <Text style={s.actionBody}>{m.pending.summary}</Text>
                       {m.actState === 'idle' && (
                         <View style={s.actionBtns}>
@@ -260,7 +263,7 @@ export default function ComandiScreen() {
           {rec.recording ? (
             <View style={s.recording}>
               <View style={s.recDot} />
-              <Text style={s.recText}>Grabando… toca ⏹ para enviar</Text>
+              <Text style={s.recText}>Grabando… toca el botón para enviar</Text>
             </View>
           ) : (
             <TextInput
@@ -279,11 +282,11 @@ export default function ComandiScreen() {
             onPress={toggleMic}
             disabled={busy && !rec.recording}
           >
-            <Text style={{ fontSize: 18 }}>{rec.recording ? '⏹' : '🎙️'}</Text>
+            {rec.recording ? <IconStop color="#FFFFFF" size={18} strokeWidth={2.2} /> : <IconMic color={c.text} size={18} strokeWidth={2} />}
           </Pressable>
           {!rec.recording && (
             <Pressable style={[s.sendBtn, (!input.trim() || busy) && s.sendBtnOff]} onPress={() => send()} disabled={!input.trim() || busy}>
-              {busy ? <ActivityIndicator size="small" color="#fff" /> : <Text style={s.sendText}>↑</Text>}
+              {busy ? <ActivityIndicator size="small" color="#fff" /> : <IconArrowUp color="#FFFFFF" size={18} strokeWidth={2.6} />}
             </Pressable>
           )}
         </View>
@@ -308,7 +311,7 @@ const s = StyleSheet.create({
   avatar: { width: 42, height: 42, borderRadius: 13 },
   title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold as any, color: c.text },
   subtitle: { fontSize: fontSize.xs, color: c.textMuted },
-  briefBtn: { backgroundColor: c.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10 },
+  briefBtn: { backgroundColor: c.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.sm },
   briefBtnText: { color: '#fff', fontSize: fontSize.sm, fontWeight: fontWeight.semibold as any },
 
   list: { flex: 1 },
@@ -316,24 +319,24 @@ const s = StyleSheet.create({
   emptyTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.bold as any, color: c.text, textAlign: 'center' },
   emptyHint: { fontSize: fontSize.sm, color: c.textMuted, marginBottom: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 8 },
-  chip: { borderWidth: 1, borderColor: c.primary, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  chip: { borderWidth: 1, borderColor: c.primary, borderRadius: radius.full, paddingHorizontal: 12, paddingVertical: 7 },
   chipText: { color: c.primary, fontSize: fontSize.sm, fontWeight: fontWeight.medium as any },
 
   rowEnd: { alignItems: 'flex-end', marginBottom: 10 },
   rowStart: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 10 },
   aiAvatar: { width: 28, height: 28, borderRadius: 8, marginTop: 2 },
-  bubble: { maxWidth: '82%', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
+  bubble: { maxWidth: '82%', borderRadius: radius.lg, paddingHorizontal: 14, paddingVertical: 10 },
   userBubble: { backgroundColor: c.primary, borderBottomRightRadius: 4 },
   userText: { color: '#fff', fontSize: fontSize.base, lineHeight: 21 },
   aiBubble: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderBottomLeftRadius: 4, flexShrink: 1 },
   aiText: { color: c.text, fontSize: fontSize.base, lineHeight: 22 },
   tools: { fontSize: fontSize.xs, color: c.textMuted, marginTop: 6 },
 
-  action: { marginTop: 10, borderWidth: 1, borderColor: c.primary, borderRadius: 12, padding: 10, backgroundColor: c.primaryDim, gap: 8 },
+  action: { marginTop: 10, borderWidth: 1, borderColor: c.primary, borderRadius: radius.sm, padding: 10, backgroundColor: c.primaryDim, gap: 8 },
   actionHead: { fontSize: fontSize.xs, color: c.primary, fontWeight: fontWeight.bold as any },
   actionBody: { fontSize: fontSize.sm, color: c.text, lineHeight: 19 },
   actionBtns: { flexDirection: 'row', gap: 8 },
-  actBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 9 },
+  actBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.sm },
   actConfirm: { backgroundColor: c.primary },
   actConfirmText: { color: '#fff', fontWeight: fontWeight.semibold as any, fontSize: fontSize.sm },
   actCancelText: { color: c.textDim, fontWeight: fontWeight.medium as any, fontSize: fontSize.sm, paddingVertical: 7 },
@@ -355,7 +358,7 @@ const s = StyleSheet.create({
     minHeight: 44,
     borderWidth: 1,
     borderColor: c.borderHi,
-    borderRadius: 14,
+    borderRadius: radius.md,
     paddingHorizontal: 14,
     paddingTop: 11,
     paddingBottom: 11,
@@ -364,12 +367,12 @@ const s = StyleSheet.create({
     backgroundColor: c.bg,
   },
   recording: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 8 },
-  recDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: c.danger },
+  recDot: { width: 11, height: 11, borderRadius: radius.xs, backgroundColor: c.danger },
   recText: { color: c.danger, fontSize: fontSize.sm, fontWeight: fontWeight.medium as any },
   recError: { color: c.danger, fontSize: fontSize.xs, paddingHorizontal: 16, paddingBottom: 6 },
-  micBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.soft },
+  micBtn: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.soft },
   micBtnActive: { backgroundColor: c.primaryDim },
-  sendBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary },
+  sendBtn: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary },
   sendBtnOff: { backgroundColor: c.borderHi },
   sendText: { color: '#fff', fontSize: 22, fontWeight: '700', lineHeight: 24 },
 });

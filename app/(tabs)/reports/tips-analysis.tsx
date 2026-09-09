@@ -6,7 +6,7 @@ import { ReportHeader } from '@components/reports/ReportHeader';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
 import { KpiCard } from '@components/dashboard/KpiCard';
 import { SectionCard } from '@components/dashboard/SectionCard';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconBarChart, IconInvoice, IconMoney, IconPie, IconSunrise, IconTrend, IconTrophy } from '@components/ui';
 import { palette, chartPalette } from '@theme/colors';
 import { fmtCurrency, fmtInt, fmtPct } from '@utils/format';
 import { useTipsAnalysis } from '@hooks/useTipsAnalysis';
@@ -71,13 +71,13 @@ export default function TipsAnalysisScreen() {
                 <KpiCard
                   label="Prom. propina"
                   value={fmtCurrency(kpis.avg_tip_amount)}
-                  emoji="💵"
+                  icon={IconMoney}
                   hint={`${fmtPct(kpis.avg_tip_percentage ?? 0)} prom.`}
                 />
                 <KpiCard
                   label="% Facturas c/ propina"
                   value={fmtPct(kpis.pct_invoices_with_tip ?? 0)}
-                  emoji="📊"
+                  icon={IconBarChart}
                   hint={`${fmtInt(kpis.invoices_with_tip)} de ${fmtInt(kpis.total_invoices)}`}
                 />
               </View>
@@ -85,18 +85,18 @@ export default function TipsAnalysisScreen() {
                 <KpiCard
                   label="Propina máxima"
                   value={fmtCurrency(kpis.max_tip)}
-                  emoji="🚀"
+                  icon={IconTrend}
                 />
                 <KpiCard
                   label="Ventas asoc."
                   value={fmtCurrency(kpis.total_sales)}
-                  emoji="🧾"
+                  icon={IconInvoice}
                 />
               </View>
 
               {/* Distribución por rangos */}
               {ranges.length > 0 ? (
-                <SectionCard title="Distribución" subtitle="Por rango de propina" emoji="🥧">
+                <SectionCard title="Distribución" subtitle="Por rango de propina" icon={IconPie}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
                     <PieChart
                       data={pieData}
@@ -109,7 +109,7 @@ export default function TipsAnalysisScreen() {
                           <Text
                             style={{
                               color: palette.dark.textMuted,
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: '600',
                               letterSpacing: 1,
                             }}
@@ -161,7 +161,7 @@ export default function TipsAnalysisScreen() {
 
               {/* Por mesero */}
               {waiters.length > 0 ? (
-                <SectionCard title="Top meseros" subtitle="Por propinas" emoji="🏆">
+                <SectionCard title="Top meseros" subtitle="Por propinas" icon={IconTrophy}>
                   <View style={{ gap: 14 }}>
                     {waiters.slice(0, 8).map((w, idx) => {
                       const max = Math.max(...waiters.map((x) => x.total_tips || 0));
@@ -236,7 +236,7 @@ export default function TipsAnalysisScreen() {
 
               {/* Por turno */}
               {shifts.length > 0 ? (
-                <SectionCard title="Por turno" subtitle="Distribución del día" emoji="🌅">
+                <SectionCard title="Por turno" subtitle="Distribución del día" icon={IconSunrise}>
                   <View style={{ gap: 10 }}>
                     {shifts.map((s, idx) => (
                       <View
@@ -259,7 +259,7 @@ export default function TipsAnalysisScreen() {
                           >
                             {fmtCurrency(s.total_tips)}
                           </Text>
-                          <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>
+                          <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
                             {fmtInt(s.invoices_count)} facturas
                           </Text>
                         </View>

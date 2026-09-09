@@ -25,6 +25,7 @@ import { LocationComparison } from '@components/dashboard/LocationComparison';
 import { InsightsPanel } from '@components/dashboard/InsightsPanel';
 import { GoalProgress } from '@components/dashboard/GoalProgress';
 import { useGoalsStore, periodKey, goalKey, goalScope } from '@store/useGoalsStore';
+import { titleCase } from '@utils/format';
 import { filterActiveLocations } from '@/types/business';
 import { MonthlyBarChart } from '@components/charts/MonthlyBarChart';
 import { ExpenseDonut } from '@components/charts/ExpenseDonut';
@@ -85,6 +86,9 @@ export default function DashboardScreen() {
   const heroMarginPct = (heroIsGross ? summary?.margen_bruto_pct : summary?.margen_neto_pct) ?? 0;
   const heroMarginLabel = heroIsGross ? 'Margen bruto' : 'Margen neto';
 
+  // Primer nombre en Title Case: el backend lo manda en MAYÚSCULAS.
+  const greetName = titleCase((user?.use_fullname ?? user?.use_username ?? user?.username ?? 'usuario').trim().split(/\s+/)[0]);
+
   const goalPeriod = periodKey(startDate);
   // Meta del ámbito visible: sucursal seleccionada o consolidado.
   const goalScopeKey = goalScope(selectedLocationId, filterActiveLocations(bu?.locations ?? []).length);
@@ -110,7 +114,7 @@ export default function DashboardScreen() {
         {/* Header */}
         <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 18 }}>
           <Text style={{ color: palette.dark.textDim, fontSize: 13, fontWeight: '500' }}>
-            ¡Hola, {user?.use_fullname ?? user?.use_username ?? user?.username ?? 'usuario'}!
+            Hola, {greetName}
           </Text>
           <Text style={{ color: palette.dark.text, fontSize: 30, fontWeight: '700', marginTop: 3, letterSpacing: -0.8 }}>
             Dashboard
@@ -118,40 +122,16 @@ export default function DashboardScreen() {
           <Text style={{ color: palette.dark.textMuted, fontSize: 12, marginTop: 4, fontWeight: '500' }} numberOfLines={1}>
             {buName(bu)} · {rangeSpanDays(startDate, endDate)} días
             {startTime && endTime ? ` · ${fmtTime12(startTime)}–${fmtTime12(endTime)}` : ''}
+            {dataUpdatedAt && !isLoading ? ` · actualizado ${fmtRelativeTime(dataUpdatedAt)}` : ''}
           </Text>
-          {dataUpdatedAt && !isLoading ? (
-            <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 2, fontWeight: '500' }}>
-              Actualizado {fmtRelativeTime(dataUpdatedAt)}
-            </Text>
-          ) : null}
         </View>
 
-        {/* Presets + rango personalizado */}
-        <View style={{ marginBottom: 16, flexDirection: 'row', alignItems: 'center' }}>
-          <View style={{ flex: 1 }}>
-            <PresetChips />
-          </View>
-          <Pressable
-            onPress={() => {
-              Haptics.selectionAsync();
-              setPickerOpen(true);
-            }}
-            style={({ pressed }) => ({
-              marginRight: 16,
-              marginLeft: 4,
-              width: 42,
-              height: 38,
-              borderRadius: 999,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderWidth: 1,
-              backgroundColor: activePresetDays === null ? palette.dark.text : palette.dark.surface,
-              borderColor: activePresetDays === null ? palette.dark.text : palette.dark.border,
-              opacity: pressed ? 0.85 : 1,
-            })}
-          >
-            <Text style={{ fontSize: 16 }}>📅</Text>
-          </Pressable>
+        {/* Presets + rango personalizado (chip de calendario al final del scroll) */}
+        <View style={{ marginBottom: 16 }}>
+          <PresetChips
+            onCustomPress={() => setPickerOpen(true)}
+            customActive={activePresetDays === null}
+          />
         </View>
 
         {/* Location selector */}
@@ -252,6 +232,20 @@ export default function DashboardScreen() {
                 hint={`DSO ${Math.round(summary.dso || 0)}d · DPO ${Math.round(summary.dpo || 0)}d`}
               />
             </View>
+
+            {/* Insights automáticos — lo accionable va arriba, no al fondo de 10 secciones */}
+            {(() => {
+              const insights = generateInsights(data ?? null, { isSingleDay: heroIsGross });
+              return insights.length > 0 ? (
+                <SectionCard
+                  title="Qué mirar hoy"
+                  subtitle="Insights automáticos de tus indicadores"
+                  icon={<IconSparkles color={palette.dark.primary} size={18} />}
+                >
+                  <InsightsPanel insights={insights} />
+                </SectionCard>
+              ) : null;
+            })()}
 
             {/* Metas del mes (locales) */}
             {periodGoal && (periodGoal.salesGoal > 0 || periodGoal.expenseBudget > 0) ? (
@@ -365,20 +359,6 @@ export default function DashboardScreen() {
                 <HeatmapGrid data={data.heatmap} />
               </SectionCard>
             ) : null}
-
-            {/* Insights generados automáticamente */}
-            {(() => {
-              const insights = generateInsights(data ?? null, { isSingleDay: heroIsGross });
-              return insights.length > 0 ? (
-                <SectionCard
-                  title="Insights automáticos"
-                  subtitle="Análisis de tus indicadores"
-                  icon={<IconSparkles color={palette.dark.primary} size={18} />}
-                >
-                  <InsightsPanel insights={insights} />
-                </SectionCard>
-              ) : null;
-            })()}
 
             {/* Footer */}
             <View style={{ alignItems: 'center', marginTop: 8 }}>

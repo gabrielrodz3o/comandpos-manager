@@ -1,4 +1,4 @@
-import { fmtCurrency, fmtInt, fmtPct, fmtDays, buName, locName, pbImageUrl } from '../format';
+import { fmtCurrency, fmtInt, fmtPct, fmtDays, buName, locName, pbImageUrl, titleCase } from '../format';
 import type { BusinessUnitAccess, LocationInfo } from '@/types/business';
 
 describe('fmtCurrency', () => {
@@ -61,5 +61,13 @@ describe('pbImageUrl', () => {
     expect(pbImageUrl({ collectionId: 'c', id: 'i', documents: 'f.png' } as never, 'https://pb')).toBe(
       'https://pb/api/files/c/i/f.png',
     );
+  });
+});
+
+describe('titleCase', () => {
+  it('normaliza nombres en mayúsculas del backend', () => {
+    expect(titleCase('PEDRO ESPINAL')).toBe('Pedro Espinal');
+    expect(titleCase('maría-josé d\'ávila')).toBe('María-José D\'Ávila');
+    expect(titleCase('')).toBe('');
   });
 });

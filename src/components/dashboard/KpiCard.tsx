@@ -3,12 +3,15 @@ import { View, Text } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { palette, shadow } from '@theme/colors';
 
+import { type IconComponent, IconMoney } from '@components/ui';
+
+import { radius } from '@theme/spacing';
+
 interface KpiCardProps {
   label: string;
   value: string;
-  /** @deprecated usa `icon` (SVG). Se ignora. */
-  emoji?: string;
-  icon?: React.ReactNode;
+  /** Icono SVG del set: componente (`icon={IconMoney}`) o elemento ya configurado. */
+  icon?: React.ReactNode | IconComponent;
   delta?: number;
   /** Si es true, un delta positivo es malo (ej. gastos): se pinta en rojo. */
   invertDelta?: boolean;
@@ -16,6 +19,8 @@ interface KpiCardProps {
   accent?: string;
   variant?: 'default' | 'hero';
 }
+
+const isHeroVariant = (v: KpiCardProps['variant']) => v === 'hero';
 
 export const KpiCard: React.FC<KpiCardProps> = ({
   label,
@@ -28,6 +33,7 @@ export const KpiCard: React.FC<KpiCardProps> = ({
   variant = 'default',
 }) => {
   const c = palette.dark;
+  const iconEl = typeof icon === 'function' ? React.createElement(icon, { color: isHeroVariant(variant) ? '#FFFFFF' : c.primary, size: 16 }) : icon;
   const isHero = variant === 'hero';
   const showDelta = typeof delta === 'number' && Number.isFinite(delta);
   const positive = (delta ?? 0) >= 0;
@@ -61,18 +67,18 @@ export const KpiCard: React.FC<KpiCardProps> = ({
           >
             {label}
           </Text>
-          {icon ? (
+          {iconEl ? (
             <View
               style={{
                 width: 34,
                 height: 34,
-                borderRadius: 10,
+                borderRadius: radius.sm,
                 backgroundColor: 'rgba(255,255,255,0.14)',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              {icon}
+              {iconEl}
             </View>
           ) : null}
         </View>
@@ -100,7 +106,7 @@ export const KpiCard: React.FC<KpiCardProps> = ({
                 backgroundColor: 'rgba(255,255,255,0.14)',
                 paddingHorizontal: 10,
                 paddingVertical: 4,
-                borderRadius: 999,
+                borderRadius: radius.full,
                 gap: 3,
               }}
             >
@@ -127,7 +133,7 @@ export const KpiCard: React.FC<KpiCardProps> = ({
       style={{
         flex: 1,
         backgroundColor: c.surface,
-        borderRadius: 18,
+        borderRadius: radius.lg,
         padding: 16,
         borderWidth: 1,
         borderColor: c.border,
@@ -139,7 +145,7 @@ export const KpiCard: React.FC<KpiCardProps> = ({
         <Text
           style={{
             color: c.textDim,
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: '600',
             letterSpacing: 1.2,
             textTransform: 'uppercase',
@@ -148,18 +154,18 @@ export const KpiCard: React.FC<KpiCardProps> = ({
         >
           {label}
         </Text>
-        {icon ? (
+        {iconEl ? (
           <View
             style={{
               width: 30,
               height: 30,
-              borderRadius: 9,
+              borderRadius: radius.sm,
               backgroundColor: c.primaryDim,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            {icon}
+            {iconEl}
           </View>
         ) : null}
       </View>
@@ -187,13 +193,13 @@ export const KpiCard: React.FC<KpiCardProps> = ({
               backgroundColor: good ? '#ECFDF5' : '#FEF2F2',
               paddingHorizontal: 7,
               paddingVertical: 2,
-              borderRadius: 6,
+              borderRadius: radius.xs,
             }}
           >
             <Text
               style={{
                 color: good ? c.success : c.danger,
-                fontSize: 10.5,
+                fontSize: 11,
                 fontWeight: '700',
               }}
             >

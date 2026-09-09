@@ -1,9 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, Modal, ScrollView } from 'react-native';
-import { palette } from '@theme/colors';
+import { palette, tint } from '@theme/colors';
 import { locName } from '@utils/format';
 import type { EffectiveLocation } from '@hooks/useEffectiveLocationId';
 import { useBusinessStore } from '@store/useBusinessStore';
+
+import { IconAlertTriangle, IconCheck, IconPin, IconStore } from '@components/ui';
+
+import { radius } from '@theme/spacing';
 
 interface Props {
   eff: EffectiveLocation;
@@ -41,11 +45,11 @@ export const ActiveLocationBanner: React.FC<Props> = ({ eff }) => {
             borderColor: '#FDE68A',
             paddingHorizontal: 14,
             paddingVertical: 12,
-            borderRadius: 14,
+            borderRadius: radius.md,
             opacity: pressed ? 0.85 : 1,
           })}
         >
-          <Text style={{ fontSize: 18 }}>⚠️</Text>
+          <IconAlertTriangle color={tint.yellow.text} size={20} strokeWidth={2} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: '#92400E', fontSize: 12, fontWeight: '700' }}>
               Sucursal requerida
@@ -88,15 +92,15 @@ export const ActiveLocationBanner: React.FC<Props> = ({ eff }) => {
           backgroundColor: palette.dark.primaryDim,
           paddingHorizontal: 14,
           paddingVertical: 10,
-          borderRadius: 12,
+          borderRadius: radius.sm,
         }}
       >
-        <Text style={{ fontSize: 14 }}>📍</Text>
+        <IconPin color={palette.dark.success} size={15} strokeWidth={2.2} />
         <View style={{ flex: 1 }}>
           <Text
             style={{
               color: palette.dark.success,
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: '700',
               letterSpacing: 0.5,
             }}
@@ -162,8 +166,8 @@ const PickerModal: React.FC<PickerModalProps> = ({ open, onClose, locations, sel
         onPress={(e) => e.stopPropagation()}
         style={{
           backgroundColor: palette.dark.surface,
-          borderTopLeftRadius: 28,
-          borderTopRightRadius: 28,
+          borderTopLeftRadius: radius.xl,
+          borderTopRightRadius: radius.xl,
           paddingTop: 14,
           paddingBottom: 36,
           maxHeight: '75%',
@@ -209,7 +213,7 @@ const PickerModal: React.FC<PickerModalProps> = ({ open, onClose, locations, sel
                   alignItems: 'center',
                   gap: 12,
                   padding: 14,
-                  borderRadius: 14,
+                  borderRadius: radius.md,
                   backgroundColor: isSelected
                     ? palette.dark.primaryDim
                     : pressed
@@ -224,7 +228,7 @@ const PickerModal: React.FC<PickerModalProps> = ({ open, onClose, locations, sel
                   style={{
                     width: 38,
                     height: 38,
-                    borderRadius: 12,
+                    borderRadius: radius.sm,
                     backgroundColor: palette.dark.surface,
                     borderWidth: 1,
                     borderColor: palette.dark.border,
@@ -232,7 +236,7 @@ const PickerModal: React.FC<PickerModalProps> = ({ open, onClose, locations, sel
                     justifyContent: 'center',
                   }}
                 >
-                  <Text style={{ fontSize: 18 }}>🏬</Text>
+                  <IconStore color={palette.dark.textDim} size={18} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text
@@ -252,9 +256,7 @@ const PickerModal: React.FC<PickerModalProps> = ({ open, onClose, locations, sel
                   ) : null}
                 </View>
                 {isSelected ? (
-                  <Text style={{ color: palette.dark.primary, fontSize: 20, fontWeight: '700' }}>
-                    ✓
-                  </Text>
+                  <IconCheck color={palette.dark.primary} size={20} strokeWidth={2.6} />
                 ) : null}
               </Pressable>
             );

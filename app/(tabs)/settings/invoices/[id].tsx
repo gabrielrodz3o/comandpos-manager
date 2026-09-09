@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, RefreshControl, Alert } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Card, LoadingState } from '@components/ui';
+import { Card, LoadingState, IconBox, IconFile, IconMoney, IconUser, BackButton, IconInfo } from '@components/ui';
 import { SectionCard } from '@components/dashboard/SectionCard';
 import { palette, shadow } from '@theme/colors';
 import { fmtCurrency, fmtInt } from '@utils/format';
@@ -11,6 +11,8 @@ import { useInvoiceDetail } from '@hooks/useManagement';
 import { exportAndSharePdf } from '@utils/exportPdf';
 import { useBusinessStore } from '@store/useBusinessStore';
 import { buName } from '@utils/format';
+
+import { radius } from '@theme/spacing';
 
 const STATUS_STYLE: Record<number, { label: string; bg: string; color: string }> = {
   1: { label: 'Activa', bg: '#ECFDF5', color: '#065F46' },
@@ -153,20 +155,7 @@ export default function InvoiceDetailScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text
               style={{
@@ -193,14 +182,14 @@ export default function InvoiceDetailScreen() {
                 gap: 6,
                 paddingHorizontal: 12,
                 paddingVertical: 8,
-                borderRadius: 10,
+                borderRadius: radius.sm,
                 backgroundColor: palette.dark.surface,
                 borderWidth: 1,
                 borderColor: palette.dark.border,
                 opacity: pressed ? 0.7 : 1,
               })}
             >
-              <Text style={{ fontSize: 13 }}>📄</Text>
+              <IconFile color={palette.dark.text} size={14} />
               <Text style={{ color: palette.dark.text, fontSize: 11, fontWeight: '700' }}>PDF</Text>
             </Pressable>
           ) : null}
@@ -244,7 +233,7 @@ export default function InvoiceDetailScreen() {
                 <Text
                   style={{
                     color: palette.dark.textMuted,
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: '700',
                     letterSpacing: 1,
                   }}
@@ -260,7 +249,7 @@ export default function InvoiceDetailScreen() {
                   }}
                 >
                   <Text
-                    style={{ color: sty.color, fontSize: 10, fontWeight: '800', letterSpacing: 0.5 }}
+                    style={{ color: sty.color, fontSize: 11, fontWeight: '800', letterSpacing: 0.5 }}
                   >
                     {sty.label.toUpperCase()}
                   </Text>
@@ -282,7 +271,7 @@ export default function InvoiceDetailScreen() {
             </Card>
 
             {/* Cliente */}
-            <SectionCard title="Cliente" emoji="👤">
+            <SectionCard title="Cliente" icon={IconUser}>
               <KvRow label="Nombre" value={inv.client_name ?? inv.customer_name ?? '—'} />
               <KvRow label="RNC / Cédula" value={inv.client_rnc ?? '—'} />
               {inv.client_phone ? <KvRow label="Teléfono" value={inv.client_phone} /> : null}
@@ -292,7 +281,7 @@ export default function InvoiceDetailScreen() {
 
             {/* Items */}
             {items.length > 0 ? (
-              <SectionCard title="Items" subtitle={`${items.length} productos`} emoji="📦">
+              <SectionCard title="Items" subtitle={`${items.length} productos`} icon={IconBox}>
                 <View style={{ gap: 10 }}>
                   {items.map((it, idx) => (
                     <View
@@ -330,7 +319,7 @@ export default function InvoiceDetailScreen() {
                         </Text>
                       </View>
                       {it.discount_amount ? (
-                        <Text style={{ color: palette.dark.textMuted, fontSize: 10, marginTop: 3 }}>
+                        <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 3 }}>
                           desc. {fmtCurrency(it.discount_amount)}
                         </Text>
                       ) : null}
@@ -341,7 +330,7 @@ export default function InvoiceDetailScreen() {
             ) : null}
 
             {/* Totales */}
-            <SectionCard title="Totales" emoji="💰">
+            <SectionCard title="Totales" icon={IconMoney}>
               {inv.subtotal_amount ? (
                 <KvRow label="Subtotal" value={fmtCurrency(inv.subtotal_amount)} />
               ) : null}
@@ -386,7 +375,7 @@ export default function InvoiceDetailScreen() {
             </SectionCard>
 
             {/* Metadata */}
-            <SectionCard title="Información adicional" emoji="ℹ️">
+            <SectionCard title="Información adicional" icon={IconInfo}>
               <KvRow label="Número" value={inv.invoice_number} />
               {inv.invoice_ncf ? <KvRow label="NCF" value={inv.invoice_ncf} /> : null}
               {inv.location_description || inv.location_name ? (

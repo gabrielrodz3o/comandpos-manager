@@ -6,12 +6,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { KpiCard } from '@components/dashboard/KpiCard';
-import { Card, LoadingState, InlineFetchingBar, SearchButton, IconSunrise, HourRangeSheet, fmtTime12 } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, SearchButton, IconSunrise, HourRangeSheet, fmtTime12, IconClock } from '@components/ui';
 import { palette, shadow } from '@theme/colors';
 import { fmtCurrency, fmtInt, fmtPct, buName } from '@utils/format';
 import { useTodaySnapshot } from '@hooks/useTodaySnapshot';
 import { useBusinessStore } from '@store/useBusinessStore';
 import AlertsCard from '@/components/AlertsCard';
+
+import { radius } from '@theme/spacing';
 
 const formatHour = (d: Date): string =>
   d.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit', hour12: true });
@@ -110,7 +112,7 @@ export default function TodayScreen() {
               marginTop: 12,
               paddingVertical: 8,
               paddingHorizontal: 12,
-              borderRadius: 999,
+              borderRadius: radius.full,
               borderWidth: 1,
               backgroundColor: startTime ? palette.dark.text : palette.dark.surface,
               borderColor: startTime ? palette.dark.text : palette.dark.border,
@@ -118,7 +120,7 @@ export default function TodayScreen() {
               ...shadow.sm,
             })}
           >
-            <Text style={{ fontSize: 13 }}>🕐</Text>
+            <IconClock color={startTime ? '#FFFFFF' : palette.dark.text} size={14} strokeWidth={2.2} />
             <Text
               style={{
                 color: startTime ? '#FFFFFF' : palette.dark.text,
@@ -176,11 +178,11 @@ export default function TodayScreen() {
                     backgroundColor: 'rgba(255,255,255,0.14)',
                     paddingHorizontal: 8,
                     paddingVertical: 4,
-                    borderRadius: 999,
+                    borderRadius: radius.full,
                   }}
                 >
                   <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#34D399' }} />
-                  <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '700' }}>EN VIVO</Text>
+                  <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>EN VIVO</Text>
                 </View>
               </View>
               <Text
@@ -204,7 +206,7 @@ export default function TodayScreen() {
                         deltaPct >= 0 ? 'rgba(52,211,153,0.18)' : 'rgba(252,165,165,0.18)',
                       paddingHorizontal: 8,
                       paddingVertical: 3,
-                      borderRadius: 999,
+                      borderRadius: radius.full,
                     }}
                   >
                     <Text
@@ -245,7 +247,7 @@ export default function TodayScreen() {
                     style={{
                       width: 56,
                       height: 56,
-                      borderRadius: 18,
+                      borderRadius: radius.lg,
                       backgroundColor: palette.dark.primaryDim,
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -375,7 +377,7 @@ export default function TodayScreen() {
                           >
                             {b.box_name} — {b.use_fullname}
                           </Text>
-                          <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>
+                          <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
                             {b.is_open ? 'ABIERTA' : 'CERRADA'} · {b.shift_code ?? '—'}
                           </Text>
                         </View>
@@ -419,7 +421,7 @@ export default function TodayScreen() {
 
 const HeroMini: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <View style={{ flex: 1 }}>
-    <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 10, fontWeight: '700', letterSpacing: 1 }}>
+    <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 11, fontWeight: '700', letterSpacing: 1 }}>
       {label}
     </Text>
     <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '700', marginTop: 2 }} numberOfLines={1}>
@@ -438,7 +440,7 @@ const QuickAction: React.FC<{ icon: React.ReactNode; label: string; onPress: () 
     style={({ pressed }) => ({
       flex: 1,
       backgroundColor: palette.dark.surface,
-      borderRadius: 16,
+      borderRadius: radius.lg,
       borderWidth: 1,
       borderColor: palette.dark.border,
       paddingVertical: 16,
@@ -452,7 +454,7 @@ const QuickAction: React.FC<{ icon: React.ReactNode; label: string; onPress: () 
       style={{
         width: 38,
         height: 38,
-        borderRadius: 12,
+        borderRadius: radius.sm,
         backgroundColor: palette.dark.primaryDim,
         alignItems: 'center',
         justifyContent: 'center',

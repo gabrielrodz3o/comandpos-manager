@@ -6,6 +6,9 @@ import { useRouter } from 'expo-router';
 import { palette } from '@/theme/colors';
 import { fontSize, fontWeight } from '@/theme/typography';
 import { useAlerts } from '@/hooks/useComandi';
+import { IconAlertCircle, IconChevronRight, IconCheck } from '@/components/ui/icons';
+
+import { radius } from '@/theme/spacing';
 
 const c = palette.dark;
 const LOGO = require('../../assets/comandi.png');
@@ -33,17 +36,20 @@ export default function AlertsCard() {
         <ActivityIndicator color={c.primary} style={{ paddingVertical: 14 }} />
       ) : alerts.length === 0 ? (
         <View style={s.ok}>
-          <Text style={s.okText}>✓ Todo en orden por ahora.</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <IconCheck color={c.success} size={14} strokeWidth={2.4} />
+            <Text style={s.okText}>Todo en orden por ahora.</Text>
+          </View>
         </View>
       ) : (
         alerts.map((a, i) => (
           <Pressable key={i} style={s.alert} onPress={() => router.push('/(tabs)/comandi')}>
-            <Text style={s.dot}>{a.severity === 'alta' ? '🔴' : '🟠'}</Text>
+            <IconAlertCircle color={a.severity === 'alta' ? c.danger : c.warning} size={18} strokeWidth={2} />
             <View style={{ flex: 1 }}>
               <Text style={s.aTitle}>{a.title}</Text>
               <Text style={s.aDetail}>{a.detail}</Text>
             </View>
-            <Text style={s.chev}>›</Text>
+            <IconChevronRight color={c.textMuted} size={18} />
           </Pressable>
         ))
       )}
@@ -52,19 +58,17 @@ export default function AlertsCard() {
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, padding: 14, marginBottom: 14 },
+  card: { backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, padding: 14, marginBottom: 14 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
-  logo: { width: 22, height: 22, borderRadius: 6 },
+  logo: { width: 22, height: 22, borderRadius: radius.xs },
   title: { flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.bold as any, color: c.text },
-  badge: { minWidth: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 },
+  badge: { minWidth: 24, height: 24, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 },
   badgeOn: { backgroundColor: c.danger },
   badgeOff: { backgroundColor: c.soft },
   badgeText: { fontSize: fontSize.sm, fontWeight: fontWeight.bold as any },
   ok: { paddingVertical: 10 },
   okText: { color: c.textDim, fontSize: fontSize.sm },
   alert: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.border },
-  dot: { fontSize: 14 },
   aTitle: { fontSize: fontSize.base, fontWeight: fontWeight.semibold as any, color: c.text },
   aDetail: { fontSize: fontSize.sm, color: c.textDim, marginTop: 1 },
-  chev: { fontSize: 22, color: c.textMuted },
 });

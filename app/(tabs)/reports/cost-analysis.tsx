@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, BackButton } from '@components/ui';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { palette } from '@theme/colors';
@@ -10,6 +10,8 @@ import { fmtCurrency, fmtPct } from '@utils/format';
 import { presetRange, RANGE_LABELS, type RangePreset } from '@utils/dates';
 import { useCostAnalysis } from '@hooks/useAdmin';
 import type { CostCategory, CostItem } from '@/types/admin';
+
+import { radius } from '@theme/spacing';
 
 const money = (n: unknown) => fmtCurrency(n, 'DOP', 2);
 
@@ -47,20 +49,7 @@ export default function CostAnalysisScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Análisis de Costos
@@ -96,7 +85,7 @@ export default function CostAnalysisScreen() {
                         borderWidth: 1,
                         borderColor: active ? palette.dark.text : palette.dark.border,
                         paddingVertical: 9,
-                        borderRadius: 10,
+                        borderRadius: radius.sm,
                         alignItems: 'center',
                         opacity: pressed ? 0.85 : 1,
                       })}
@@ -163,8 +152,8 @@ export default function CostAnalysisScreen() {
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     {(
                       [
-                        { k: 'rentables', label: '★ Más rentables' },
-                        { k: 'alto-costo', label: '⚠ Alto costo' },
+                        { k: 'rentables', label: 'Más rentables' },
+                        { k: 'alto-costo', label: 'Alto costo' },
                       ] as { k: ItemMode; label: string }[]
                     ).map(({ k: vk, label }) => {
                       const active = view === vk;
@@ -178,7 +167,7 @@ export default function CostAnalysisScreen() {
                             borderWidth: 1,
                             borderColor: active ? palette.dark.primary : palette.dark.border,
                             paddingVertical: 9,
-                            borderRadius: 10,
+                            borderRadius: radius.sm,
                             alignItems: 'center',
                             opacity: pressed ? 0.85 : 1,
                           })}
@@ -215,8 +204,8 @@ export default function CostAnalysisScreen() {
 }
 
 const Kpi: React.FC<{ label: string; value: string; color: string }> = ({ label, value, color }) => (
-  <View style={{ flex: 1, backgroundColor: palette.dark.surface, borderRadius: 14, borderWidth: 1, borderColor: palette.dark.border, padding: 12 }}>
-    <Text style={{ color: palette.dark.textMuted, fontSize: 9, fontWeight: '700', letterSpacing: 0.3 }} numberOfLines={1}>
+  <View style={{ flex: 1, backgroundColor: palette.dark.surface, borderRadius: radius.md, borderWidth: 1, borderColor: palette.dark.border, padding: 12 }}>
+    <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.3 }} numberOfLines={1}>
       {label.toUpperCase()}
     </Text>
     <Text style={{ color, fontSize: 19, fontWeight: '800', marginTop: 4 }}>{value}</Text>
@@ -296,7 +285,7 @@ const ItemRow: React.FC<{ item: CostItem; mode: ItemMode; isFirst: boolean }> = 
         <Text style={{ color: palette.dark.success, fontSize: 13, fontWeight: '800' }}>
           {money(item.margen_total)}
         </Text>
-        <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>margen {fmtPct(item.margen_percentage)}</Text>
+        <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>margen {fmtPct(item.margen_percentage)}</Text>
       </View>
     ) : (
       <Text style={{ color: costColor(Number(item.cost_percentage) || 0), fontSize: 14, fontWeight: '800' }}>

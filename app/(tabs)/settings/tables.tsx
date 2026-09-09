@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, Pressable, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, BackButton } from '@components/ui';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
 import { palette } from '@theme/colors';
 import { fmtInt } from '@utils/format';
 import { usePlaces, useTablesByPlace } from '@hooks/useManagement';
+
+import { radius } from '@theme/spacing';
 
 const TABLE_STATE_STYLE: Record<number, { label: string; bg: string; color: string }> = {
   1: { label: 'Libre', bg: '#ECFDF5', color: '#065F46' },
@@ -47,20 +49,7 @@ export default function TablesScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Mesas
@@ -99,7 +88,7 @@ export default function TablesScreen() {
                     borderColor: active ? palette.dark.text : palette.dark.border,
                     paddingVertical: 8,
                     paddingHorizontal: 14,
-                    borderRadius: 999,
+                    borderRadius: radius.full,
                     opacity: pressed ? 0.85 : 1,
                   })}
                 >
@@ -145,7 +134,7 @@ export default function TablesScreen() {
                     style={{
                       width: '31%',
                       backgroundColor: sty.bg,
-                      borderRadius: 14,
+                      borderRadius: radius.md,
                       padding: 12,
                       alignItems: 'center',
                       borderWidth: 1,
@@ -163,12 +152,12 @@ export default function TablesScreen() {
                     >
                       {t.table_name}
                     </Text>
-                    <Text style={{ color: sty.color, fontSize: 10, fontWeight: '700', marginTop: 4 }}>
+                    <Text style={{ color: sty.color, fontSize: 11, fontWeight: '700', marginTop: 4 }}>
                       {sty.label.toUpperCase()}
                     </Text>
                     {t.chairs ? (
-                      <Text style={{ color: sty.color, fontSize: 10, marginTop: 2, opacity: 0.7 }}>
-                        🪑 {t.chairs}
+                      <Text style={{ color: sty.color, fontSize: 11, marginTop: 2, opacity: 0.7 }}>
+                        {t.chairs} sillas
                       </Text>
                     ) : null}
                   </View>

@@ -4,6 +4,8 @@ import { palette } from '@theme/colors';
 import { fmtCurrency, fmtInt, fmtPct } from '@utils/format';
 import type { LossesResponse, LossReasonRow, LossItemRow } from '@/types/reports';
 
+import { type IconComponent, IconGift, IconTrash } from '@components/ui';
+
 interface Props {
   data?: LossesResponse;
 }
@@ -42,13 +44,13 @@ const RowItem: React.FC<{ label: string; value: string; tint?: 'warning' | 'dang
 
 const LossBlock: React.FC<{
   title: string;
-  emoji: string;
+  icon: IconComponent;
   tint: 'warning' | 'danger';
   resumen?: { total_count?: number; total_amount?: number; pct_of_sales?: number };
   reasons: LossReasonRow[];
   items: LossItemRow[];
   reasonLabelKey: 'reason' | 'type';
-}> = ({ title, emoji, tint, resumen, reasons, items, reasonLabelKey }) => {
+}> = ({ title, icon: Icon, tint, resumen, reasons, items, reasonLabelKey }) => {
   const totalAmount = n(resumen?.total_amount);
   const totalCount = n(resumen?.total_count);
   if (!totalCount && reasons.length === 0 && items.length === 0) return null;
@@ -56,7 +58,7 @@ const LossBlock: React.FC<{
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-        <Text style={{ fontSize: 14 }}>{emoji}</Text>
+        <Icon color={tint === 'danger' ? palette.dark.danger : palette.dark.warning} size={15} strokeWidth={2.2} />
         <Text style={{ color: palette.dark.text, fontSize: 13, fontWeight: '700' }}>{title}</Text>
       </View>
       <Text
@@ -77,7 +79,7 @@ const LossBlock: React.FC<{
 
       {reasons.length > 0 ? (
         <View style={{ marginBottom: 10 }}>
-          <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 0.8, marginBottom: 4 }}>
+          <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8, marginBottom: 4 }}>
             POR {reasonLabelKey === 'reason' ? 'RAZÓN' : 'TIPO'}
           </Text>
           {reasons.slice(0, 4).map((r, idx) => (
@@ -93,7 +95,7 @@ const LossBlock: React.FC<{
 
       {items.length > 0 ? (
         <View>
-          <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 0.8, marginBottom: 4 }}>
+          <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8, marginBottom: 4 }}>
             TOP ITEMS
           </Text>
           {items.slice(0, 4).map((i, idx) => (
@@ -116,7 +118,7 @@ export const LossesPanel: React.FC<Props> = ({ data }) => {
     <View style={{ flexDirection: 'row', gap: 14 }}>
       <LossBlock
         title="Cortesías"
-        emoji="🎁"
+        icon={IconGift}
         tint="warning"
         resumen={data.cortesias?.resumen}
         reasons={data.cortesias?.por_razon ?? []}
@@ -126,7 +128,7 @@ export const LossesPanel: React.FC<Props> = ({ data }) => {
       <View style={{ width: 1, backgroundColor: palette.dark.border }} />
       <LossBlock
         title="Mermas"
-        emoji="🗑️"
+        icon={IconTrash}
         tint="danger"
         resumen={data.mermas?.resumen}
         reasons={data.mermas?.por_tipo ?? []}

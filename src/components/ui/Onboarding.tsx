@@ -11,36 +11,39 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { palette, shadow } from '@theme/colors';
+import { IconBolt, IconGrid, IconCheckCircle, IconBot } from './icons';
+
+import { radius } from '@theme/spacing';
 
 const ONBOARDING_KEY = 'comandpos-onboarding-done';
 
 const SLIDES = [
   {
-    emoji: '⚡',
+    icon: IconBolt,
     title: 'Tu negocio en vivo',
     description:
       'El tab "Hoy" muestra tus ventas en tiempo real con auto-actualización cada 60 segundos.',
     accent: '#10B981',
   },
   {
-    emoji: '📊',
+    icon: IconGrid,
     title: 'Reportes ejecutivos',
     description:
       'Dashboard con KPIs financieros, charts y análisis. 6 reportes detallados a un tap de distancia.',
     accent: '#3B82F6',
   },
   {
-    emoji: '✅',
+    icon: IconCheckCircle,
     title: 'Aprueba sin estar en la oficina',
     description:
       'Vacaciones y sugerencias de compra esperando tu decisión. Resuelve desde el móvil.',
     accent: '#F59E0B',
   },
   {
-    emoji: '🤖',
-    title: 'Asistente IA',
+    icon: IconBot,
+    title: 'Comandi, tu copiloto',
     description:
-      'Pregunta en lenguaje natural: "¿Cuánto vendí hoy?" y obtén respuestas inmediatas.',
+      'Pregunta por texto o voz: "¿Cuánto vendí hoy?" y obtén respuestas con tus datos en vivo.',
     accent: '#8B5CF6',
   },
 ];
@@ -110,7 +113,7 @@ export const OnboardingTour: React.FC = () => {
                   ...shadow.lg,
                 }}
               >
-                <Text style={{ fontSize: 64 }}>{s.emoji}</Text>
+                <s.icon color={s.accent} size={60} strokeWidth={1.4} />
               </LinearGradient>
               <Text
                 style={{
@@ -175,7 +178,7 @@ export const OnboardingTour: React.FC = () => {
             style={({ pressed }) => ({
               paddingHorizontal: 22,
               height: 52,
-              borderRadius: 14,
+              borderRadius: radius.md,
               alignItems: 'center',
               justifyContent: 'center',
               opacity: pressed ? 0.7 : 1,
@@ -190,7 +193,7 @@ export const OnboardingTour: React.FC = () => {
             style={({ pressed }) => ({
               flex: 1,
               height: 52,
-              borderRadius: 14,
+              borderRadius: radius.md,
               backgroundColor: palette.dark.text,
               alignItems: 'center',
               justifyContent: 'center',

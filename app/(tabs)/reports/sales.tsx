@@ -8,7 +8,7 @@ import { useFiltersStore } from '@store/useFiltersStore';
 import { buName } from '@utils/format';
 import { KpiCard } from '@components/dashboard/KpiCard';
 import { SectionCard } from '@components/dashboard/SectionCard';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconAlertTriangle, IconBarChart, IconBox, IconCard, IconCart, IconInvoice, IconMoney, IconPie, IconSparkles, IconTag, IconTicket, IconTrend, IconTrophy } from '@components/ui';
 import { palette, chartPalette } from '@theme/colors';
 import { fmtCurrency, fmtInt, fmtPct } from '@utils/format';
 import {
@@ -169,13 +169,13 @@ export default function SalesReportScreen() {
                     <KpiCard
                       label="Utilidad Bruta"
                       value={fmtCurrency(summary.total_profit)}
-                      emoji="📈"
+                      icon={IconTrend}
                       hint={`${fmtPct((summary.total_profit / (summary.total_sales || 1)) * 100)} margen`}
                     />
                     <KpiCard
                       label="Ticket Prom."
                       value={fmtCurrency(summary.avg_ticket)}
-                      emoji="🎫"
+                      icon={IconTicket}
                       hint={`Max ${fmtCurrency(summary.max_ticket)}`}
                     />
                   </View>
@@ -183,13 +183,13 @@ export default function SalesReportScreen() {
                     <KpiCard
                       label="Propinas"
                       value={fmtCurrency(summary.total_tips)}
-                      emoji="💵"
+                      icon={IconMoney}
                       hint={`Prom ${fmtCurrency(summary.avg_tip)}`}
                     />
                     <KpiCard
                       label="Descuentos"
                       value={fmtCurrency(summary.total_discounts)}
-                      emoji="🏷️"
+                      icon={IconTag}
                       hint={`ITBIS ${fmtCurrency(summary.total_taxes)}`}
                     />
                   </View>
@@ -197,13 +197,13 @@ export default function SalesReportScreen() {
                     <KpiCard
                       label="Costo de Ventas"
                       value={fmtCurrency(summary.total_cost)}
-                      emoji="📦"
+                      icon={IconBox}
                       hint={`Prime ${fmtPct(summary.prime_cost_pct)}`}
                     />
                     <KpiCard
                       label="Items vendidos"
                       value={fmtInt(summary.total_items)}
-                      emoji="🛒"
+                      icon={IconCart}
                       hint={`${summary.items_per_invoice} por factura`}
                     />
                   </View>
@@ -211,13 +211,13 @@ export default function SalesReportScreen() {
                     <KpiCard
                       label="Gastos op."
                       value={fmtCurrency(summary.total_gastos)}
-                      emoji="🧾"
+                      icon={IconInvoice}
                       hint={`Nómina ${fmtCurrency(summary.total_nomina)}`}
                     />
                     <KpiCard
                       label="Utilidad Real"
                       value={fmtCurrency(summary.total_real_profit)}
-                      emoji="💎"
+                      icon={IconSparkles}
                       hint={`Comisiones ${fmtCurrency(summary.total_commissions)}`}
                     />
                   </View>
@@ -229,7 +229,7 @@ export default function SalesReportScreen() {
                 <SectionCard
                   title="Tendencia diaria"
                   subtitle="Ventas día a día"
-                  emoji="📈"
+                  icon={IconTrend}
                 >
                   <DailyTrendLine
                     current={trends.current}
@@ -244,7 +244,7 @@ export default function SalesReportScreen() {
                 <SectionCard
                   title="Comparativo"
                   subtitle="Crecimiento del período"
-                  emoji="📊"
+                  icon={IconBarChart}
                 >
                   <View style={{ gap: 18 }}>
                     {comparatives.vs_previous ? (
@@ -262,7 +262,7 @@ export default function SalesReportScreen() {
                 <SectionCard
                   title="Ventas por categoría"
                   subtitle={`${categories.length} categorías`}
-                  emoji="🥧"
+                  icon={IconPie}
                 >
                   <CategoriesDonut data={categories} />
                 </SectionCard>
@@ -273,7 +273,7 @@ export default function SalesReportScreen() {
                 <SectionCard
                   title="Cortesías y Mermas"
                   subtitle="Control de pérdidas"
-                  emoji="⚠️"
+                  icon={IconAlertTriangle}
                 >
                   <LossesPanel data={losses} />
                 </SectionCard>
@@ -281,7 +281,7 @@ export default function SalesReportScreen() {
 
               {/* Métodos de pago */}
               {payments.length > 0 ? (
-                <SectionCard title="Métodos de pago" subtitle={`${payments.length} métodos`} emoji="💳">
+                <SectionCard title="Métodos de pago" subtitle={`${payments.length} métodos`} icon={IconCard}>
                   <View style={{ gap: 12 }}>
                     {payments.slice(0, 8).map((p, idx) => (
                       <View key={`pm-${idx}`} style={{ gap: 6 }}>
@@ -335,7 +335,7 @@ export default function SalesReportScreen() {
 
               {/* Productos ABC */}
               {products.length > 0 ? (
-                <SectionCard title="Top productos" subtitle="Por ingresos" emoji="🏆">
+                <SectionCard title="Top productos" subtitle="Por ingresos" icon={IconTrophy}>
                   <View style={{ gap: 14 }}>
                     {products.slice(0, 10).map((p, idx) => {
                       const max = Math.max(...products.slice(0, 10).map((x) => x.revenue || 0));

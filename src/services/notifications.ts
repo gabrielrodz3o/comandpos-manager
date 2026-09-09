@@ -133,7 +133,7 @@ export const sendTestNotification = async (): Promise<void> => {
   }
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: '🎯 Notificación de prueba',
+      title: 'Notificación de prueba',
       body: 'ComandPOS Manager está configurado correctamente.',
       data: { type: 'test' },
     },

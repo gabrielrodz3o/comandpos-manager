@@ -6,9 +6,11 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import { useAuthStore } from '@store/useAuthStore';
 import { useBusinessStore } from '@store/useBusinessStore';
 import { useSecurityStore } from '@store/useSecurityStore';
-import { Card, IconUsers, IconTable, IconInvoice, IconLogout, IconTrend } from '@components/ui';
+import { Card, IconUsers, IconTable, IconInvoice, IconLogout, IconTrend, IconChevronRight } from '@components/ui';
 import { palette, shadow } from '@theme/colors';
 import { buName } from '@utils/format';
+
+import { radius } from '@theme/spacing';
 
 interface RowProps {
   label: string;
@@ -55,7 +57,7 @@ const Row: React.FC<RowProps> = ({ label, value, onPress, isLast, destructive, i
           </Text>
         ) : null}
         {onPress ? (
-          <Text style={{ color: destructive ? palette.dark.danger : palette.dark.textMuted, fontSize: 18 }}>›</Text>
+          <IconChevronRight color={destructive ? palette.dark.danger : palette.dark.textMuted} size={16} />
         ) : null}
       </View>
     </View>
@@ -158,7 +160,7 @@ export default function SettingsScreen() {
             backgroundColor: '#FEF2F2',
             borderWidth: 1,
             borderColor: '#FECACA',
-            borderRadius: 16,
+            borderRadius: radius.lg,
             paddingVertical: 16,
             paddingHorizontal: 18,
             flexDirection: 'row',
@@ -172,7 +174,7 @@ export default function SettingsScreen() {
             style={{
               width: 40,
               height: 40,
-              borderRadius: 12,
+              borderRadius: radius.sm,
               backgroundColor: '#FEE2E2',
               alignItems: 'center',
               justifyContent: 'center',
@@ -188,7 +190,7 @@ export default function SettingsScreen() {
               Salir de tu cuenta actual
             </Text>
           </View>
-          <Text style={{ color: palette.dark.danger, fontSize: 22 }}>›</Text>
+          <IconChevronRight color={palette.dark.danger} size={18} />
         </Pressable>
 
         {/* Gestión */}

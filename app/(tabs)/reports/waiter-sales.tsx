@@ -5,10 +5,12 @@ import { ReportHeader } from '@components/reports/ReportHeader';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
 import { KpiCard } from '@components/dashboard/KpiCard';
 import { SectionCard } from '@components/dashboard/SectionCard';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconClipboard, IconMoney, IconTrophy, IconUsers } from '@components/ui';
 import { palette, chartPalette } from '@theme/colors';
 import { fmtCurrency, fmtInt } from '@utils/format';
 import { useWaiterSales } from '@hooks/useWaiterSales';
+
+import { radius } from '@theme/spacing';
 
 const n = (v: unknown) => Number(v ?? 0);
 
@@ -95,13 +97,13 @@ export default function WaiterSalesScreen() {
                 <KpiCard
                   label="Propinas"
                   value={fmtCurrency(totals.tips)}
-                  emoji="💵"
+                  icon={IconMoney}
                   hint={`${fmtCurrency(totals.tips / Math.max(1, totals.invoices))} prom.`}
                 />
                 <KpiCard
                   label="Mejor mesero"
                   value={rows[0]?.staff_name ?? '—'}
-                  emoji="🥇"
+                  icon={IconTrophy}
                   hint={fmtCurrency(rows[0]?.total_sales ?? 0)}
                 />
               </View>
@@ -111,24 +113,24 @@ export default function WaiterSalesScreen() {
                   <KpiCard
                     label="Cuentas"
                     value={fmtInt(summary.total_accounts ?? totals.accounts)}
-                    emoji="📋"
+                    icon={IconClipboard}
                     hint={`${fmtInt(summary.total_waiters ?? 0)} meseros activos`}
                   />
                   <KpiCard
                     label="Tipos"
                     value={`${fmtInt(summary.total_waiters)}M / ${fmtInt(summary.total_users)}U`}
-                    emoji="👥"
+                    icon={IconUsers}
                     hint={summary.total_unassigned ? `${fmtInt(summary.total_unassigned)} sin asignar` : 'todos asignados'}
                   />
                 </View>
               ) : null}
 
               {/* Ranking */}
-              <SectionCard title="Ranking" subtitle={`${rows.length} miembros activos`} emoji="🏆">
+              <SectionCard title="Ranking" subtitle={`${rows.length} miembros activos`} icon={IconTrophy}>
                 <View style={{ gap: 16 }}>
                   {rows.map((r, idx) => {
                     const pct = maxSales > 0 ? (n(r.total_sales) / n(maxSales)) * 100 : 0;
-                    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : null;
+                    const podium = idx < 3;
                     const badge = STAFF_BADGE[r.staff_type ?? ''];
                     return (
                       <View key={`w-${r.staff_id}-${idx}`} style={{ gap: 8 }}>
@@ -144,7 +146,7 @@ export default function WaiterSalesScreen() {
                               style={{
                                 width: 36,
                                 height: 36,
-                                borderRadius: 10,
+                                borderRadius: radius.sm,
                                 backgroundColor: idx < 3 ? palette.dark.primaryDim : palette.dark.soft,
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -152,12 +154,12 @@ export default function WaiterSalesScreen() {
                             >
                               <Text
                                 style={{
-                                  fontSize: medal ? 18 : 12,
+                                  fontSize: 12,
                                   fontWeight: '800',
-                                  color: palette.dark.text,
+                                  color: podium ? palette.dark.primary : palette.dark.text,
                                 }}
                               >
-                                {medal ?? `#${idx + 1}`}
+                                {`#${idx + 1}`}
                               </Text>
                             </View>
                             <View style={{ flex: 1 }}>
@@ -177,7 +179,7 @@ export default function WaiterSalesScreen() {
                                       borderRadius: 5,
                                     }}
                                   >
-                                    <Text style={{ color: badge.color, fontSize: 9, fontWeight: '800', letterSpacing: 0.4 }}>
+                                    <Text style={{ color: badge.color, fontSize: 11, fontWeight: '800', letterSpacing: 0.4 }}>
                                       {badge.label}
                                     </Text>
                                   </View>
@@ -193,7 +195,7 @@ export default function WaiterSalesScreen() {
                             <Text style={{ color: palette.dark.text, fontSize: 14, fontWeight: '700' }}>
                               {fmtCurrency(r.total_sales)}
                             </Text>
-                            <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>
+                            <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
                               prop. {fmtCurrency(r.total_tips)}
                             </Text>
                           </View>
@@ -222,16 +224,16 @@ export default function WaiterSalesScreen() {
                               marginTop: 2,
                             }}
                           >
-                            <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>
+                            <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
                               ticket {fmtCurrency(r.average_invoice_ticket)}
                             </Text>
                             {r.total_discounts ? (
-                              <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>
+                              <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
                                 desc. {fmtCurrency(r.total_discounts)}
                               </Text>
                             ) : null}
                             {r.total_courtesies_amount ? (
-                              <Text style={{ color: palette.dark.warning, fontSize: 10 }}>
+                              <Text style={{ color: palette.dark.warning, fontSize: 11 }}>
                                 cortesías {fmtCurrency(r.total_courtesies_amount)}
                               </Text>
                             ) : null}

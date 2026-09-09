@@ -4,6 +4,10 @@ import { palette, chartPalette } from '@theme/colors';
 import { fmtCurrency, fmtPct, locName } from '@utils/format';
 import { useLocationComparison } from '@hooks/useLocationComparison';
 
+import { IconTrophy } from '@components/ui';
+
+import { radius } from '@theme/spacing';
+
 const n = (v: unknown) => Number(v ?? 0);
 
 export const LocationComparison: React.FC = () => {
@@ -36,12 +40,12 @@ export const LocationComparison: React.FC = () => {
           gap: 10,
           backgroundColor: palette.dark.soft,
           padding: 12,
-          borderRadius: 10,
+          borderRadius: radius.sm,
           marginBottom: 14,
         }}
       >
         <View style={{ flex: 1 }}>
-          <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 0.5 }}>
+          <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
             VENTAS TOTALES
           </Text>
           <Text style={{ color: palette.dark.text, fontSize: 15, fontWeight: '800', marginTop: 2, letterSpacing: -0.3 }}>
@@ -50,7 +54,7 @@ export const LocationComparison: React.FC = () => {
         </View>
         <View style={{ width: 1, backgroundColor: palette.dark.border }} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 0.5 }}>
+          <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
             UTILIDAD TOTAL
           </Text>
           <Text
@@ -95,9 +99,11 @@ export const LocationComparison: React.FC = () => {
                       justifyContent: 'center',
                     }}
                   >
-                    <Text style={{ color: palette.dark.text, fontSize: 11, fontWeight: '800' }}>
-                      {idx === 0 ? '🥇' : `#${idx + 1}`}
-                    </Text>
+                    {idx === 0 ? (
+                      <IconTrophy color={palette.dark.warning} size={15} strokeWidth={2.2} />
+                    ) : (
+                      <Text style={{ color: palette.dark.text, fontSize: 11, fontWeight: '800' }}>#{idx + 1}</Text>
+                    )}
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text
@@ -106,7 +112,7 @@ export const LocationComparison: React.FC = () => {
                     >
                       {locName(r.location)}
                     </Text>
-                    <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>
+                    <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
                       {r.location.code ?? '—'} · {fmtPct(concentration, 0)} del total
                     </Text>
                   </View>
@@ -118,7 +124,7 @@ export const LocationComparison: React.FC = () => {
                   <Text
                     style={{
                       color: r.utilidad >= 0 ? palette.dark.success : palette.dark.danger,
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: '700',
                     }}
                   >
@@ -142,7 +148,7 @@ export const LocationComparison: React.FC = () => {
                   }}
                 />
               </View>
-              <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>
+              <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
                 margen {fmtPct(r.margenPct)}
               </Text>
             </View>

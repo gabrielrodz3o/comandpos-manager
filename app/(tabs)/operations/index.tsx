@@ -2,11 +2,13 @@ import React from 'react';
 import { View, Text, ScrollView, Pressable, RefreshControl } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Card, IconCalendar, IconCart, IconBox, IconUsers, IconCard, IconMoon, IconBot } from '@components/ui';
+import { Card, IconCalendar, IconCart, IconBox, IconUsers, IconCard, IconMoon, IconBot, IconChevronRight } from '@components/ui';
 import { palette, tint } from '@theme/colors';
 import { fmtInt } from '@utils/format';
 import { useInventory, useEmployees } from '@hooks/useOperations';
 import { useVacations, usePurchaseSuggestions } from '@hooks/useApprovals';
+
+import { radius } from '@theme/spacing';
 
 interface OpItem {
   key: string;
@@ -185,7 +187,7 @@ export default function OperationsIndex() {
                   borderRadius: 8,
                 }}
               >
-                <Text style={{ color: tint.yellow.text, fontSize: 10, fontWeight: '800' }}>
+                <Text style={{ color: tint.yellow.text, fontSize: 11, fontWeight: '800' }}>
                   {totalApprovals} esperando tu decisión
                 </Text>
               </View>
@@ -247,17 +249,17 @@ const Stat: React.FC<{ label: string; value: string; color: string; hint: string
     style={{
       flex: 1,
       backgroundColor: palette.dark.surface,
-      borderRadius: 14,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: palette.dark.border,
       padding: 12,
     }}
   >
-    <Text style={{ color: palette.dark.textMuted, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 }}>
+    <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
       {label}
     </Text>
     <Text style={{ color, fontSize: 18, fontWeight: '800', marginTop: 4 }}>{value}</Text>
-    <Text style={{ color: palette.dark.textMuted, fontSize: 10, marginTop: 2 }}>{hint}</Text>
+    <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 2 }}>{hint}</Text>
   </View>
 );
 
@@ -274,7 +276,7 @@ const OpCard: React.FC<{ item: OpItem; onPress: () => void }> = ({ item: r, onPr
           style={{
             width: 48,
             height: 48,
-            borderRadius: 14,
+            borderRadius: radius.md,
             backgroundColor: r.tint,
             alignItems: 'center',
             justifyContent: 'center',
@@ -293,10 +295,10 @@ const OpCard: React.FC<{ item: OpItem; onPress: () => void }> = ({ item: r, onPr
                   backgroundColor: r.badge.bg,
                   paddingHorizontal: 7,
                   paddingVertical: 2,
-                  borderRadius: 6,
+                  borderRadius: radius.xs,
                 }}
               >
-                <Text style={{ color: r.badge.color, fontSize: 10, fontWeight: '800' }}>
+                <Text style={{ color: r.badge.color, fontSize: 11, fontWeight: '800' }}>
                   {r.badge.label}
                 </Text>
               </View>
@@ -306,7 +308,7 @@ const OpCard: React.FC<{ item: OpItem; onPress: () => void }> = ({ item: r, onPr
             {r.description}
           </Text>
         </View>
-        <Text style={{ color: palette.dark.textMuted, fontSize: 22 }}>›</Text>
+        <IconChevronRight color={palette.dark.textMuted} size={18} />
       </View>
     </Card>
   </Pressable>

@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { useBusinessStore } from '@store/useBusinessStore';
-import { Card } from '@components/ui';
+import { Card, IconChevronRight } from '@components/ui';
 import { palette } from '@theme/colors';
 import { buName, locName } from '@utils/format';
 import { logger } from '@utils/logger';
@@ -68,7 +68,7 @@ export default function SelectLocationScreen() {
         justifyContent: 'center',
       }}
     >
-      <Text style={{ color: BRAND_MID, fontSize: 15, fontWeight: '800' }}>›</Text>
+      <IconChevronRight color={BRAND_MID} size={15} strokeWidth={2.6} />
     </View>
   );
 

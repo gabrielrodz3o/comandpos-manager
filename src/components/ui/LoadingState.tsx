@@ -11,6 +11,8 @@ import Animated, {
 import { palette } from '@theme/colors';
 import { Skeleton } from './Skeleton';
 
+import { radius } from '@theme/spacing';
+
 interface Props {
   label?: string;
   hint?: string;
@@ -149,7 +151,7 @@ export const InlineFetchingBar: React.FC<{ visible: boolean; label?: string }> =
         gap: 8,
         paddingVertical: 6,
         backgroundColor: palette.dark.primaryDim,
-        borderRadius: 999,
+        borderRadius: radius.full,
         marginHorizontal: 16,
         marginBottom: 8,
       }}

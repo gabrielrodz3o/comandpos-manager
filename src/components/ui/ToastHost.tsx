@@ -12,6 +12,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette } from '@theme/colors';
 import { useToastStore, type Toast, type ToastVariant } from '@store/useToastStore';
 
+import { radius } from '@theme/spacing';
+
 const VARIANT_STYLE: Record<ToastVariant, { bg: string; border: string; accent: string }> = {
   error: { bg: '#FEF2F2', border: '#FECACA', accent: palette.dark.danger },
   warning: { bg: '#FFFBEB', border: '#FDE68A', accent: palette.dark.warning },
@@ -92,7 +94,7 @@ const ToastItem: React.FC<{ toast: Toast; onDismiss: (id: string) => void }> = (
           backgroundColor: style.bg,
           borderWidth: 1,
           borderColor: style.border,
-          borderRadius: 16,
+          borderRadius: radius.lg,
           paddingVertical: 12,
           paddingHorizontal: 14,
           shadowColor: '#000',

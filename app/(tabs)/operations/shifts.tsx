@@ -2,12 +2,14 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconMoon, IconSun, BackButton } from '@components/ui';
 import { palette } from '@theme/colors';
 import { fmtInt } from '@utils/format';
 import { useShiftCalendar } from '@hooks/useOperations';
 import { isoDate } from '@utils/dates';
 import type { ShiftEmployee } from '@services/operations';
+
+import { radius } from '@theme/spacing';
 
 const DAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
@@ -70,20 +72,7 @@ export default function ShiftsScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Calendario de turnos
@@ -108,7 +97,7 @@ export default function ShiftsScreen() {
             style={({ pressed }) => ({
               flex: 1,
               height: 38,
-              borderRadius: 10,
+              borderRadius: radius.sm,
               backgroundColor: palette.dark.surface,
               borderWidth: 1,
               borderColor: palette.dark.border,
@@ -126,7 +115,7 @@ export default function ShiftsScreen() {
             style={({ pressed }) => ({
               flex: 1,
               height: 38,
-              borderRadius: 10,
+              borderRadius: radius.sm,
               backgroundColor: palette.dark.text,
               alignItems: 'center',
               justifyContent: 'center',
@@ -140,7 +129,7 @@ export default function ShiftsScreen() {
             style={({ pressed }) => ({
               flex: 1,
               height: 38,
-              borderRadius: 10,
+              borderRadius: radius.sm,
               backgroundColor: palette.dark.surface,
               borderWidth: 1,
               borderColor: palette.dark.border,
@@ -182,7 +171,7 @@ export default function ShiftsScreen() {
                   paddingHorizontal: 8,
                   paddingVertical: 8,
                   backgroundColor: palette.dark.soft,
-                  borderRadius: 10,
+                  borderRadius: radius.sm,
                   marginBottom: 6,
                 }}
               >
@@ -192,10 +181,10 @@ export default function ShiftsScreen() {
                     key={d}
                     style={{ flex: 1, alignItems: 'center' }}
                   >
-                    <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '700' }}>
+                    <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700' }}>
                       {d}
                     </Text>
-                    <Text style={{ color: palette.dark.textDim, fontSize: 9, marginTop: 1 }}>
+                    <Text style={{ color: palette.dark.textDim, fontSize: 11, marginTop: 1 }}>
                       {days[idx].getDate()}
                     </Text>
                   </View>
@@ -234,12 +223,12 @@ export default function ShiftsScreen() {
                           justifyContent: 'center',
                         }}
                       >
-                        <Text style={{ color: palette.dark.success, fontSize: 9, fontWeight: '800' }}>
+                        <Text style={{ color: palette.dark.success, fontSize: 11, fontWeight: '800' }}>
                           {initials(emp.employee_name)}
                         </Text>
                       </View>
                       <Text
-                        style={{ color: palette.dark.text, fontSize: 10, fontWeight: '600', flex: 1 }}
+                        style={{ color: palette.dark.text, fontSize: 11, fontWeight: '600', flex: 1 }}
                         numberOfLines={2}
                       >
                         {emp.employee_name.split(' ')[0]}
@@ -263,7 +252,7 @@ export default function ShiftsScreen() {
                               style={{
                                 width: 24,
                                 height: 24,
-                                borderRadius: 6,
+                                borderRadius: radius.xs,
                                 backgroundColor: emp.default_is_night
                                   ? '#312E81'
                                   : palette.dark.primary,
@@ -271,9 +260,7 @@ export default function ShiftsScreen() {
                                 justifyContent: 'center',
                               }}
                             >
-                              <Text style={{ color: '#FFFFFF', fontSize: 9, fontWeight: '800' }}>
-                                {emp.default_is_night ? '🌙' : '☀️'}
-                              </Text>
+                              {emp.default_is_night ? <IconMoon color="#FFFFFF" size={11} strokeWidth={2.4} /> : <IconSun color="#FFFFFF" size={11} strokeWidth={2.4} />}
                             </View>
                           ) : (
                             <Text style={{ color: palette.dark.textMuted, fontSize: 14 }}>·</Text>

@@ -16,12 +16,16 @@ import { useInventory } from '@hooks/useOperations';
 import { useBusinessStore } from '@store/useBusinessStore';
 import { fmtCurrency, fmtInt } from '@utils/format';
 
+import { IconBox, IconChevronRight, type IconComponent, IconSearch, IconStore, IconUser } from '@components/ui';
+
+import { radius } from '@theme/spacing';
+
 interface Result {
   group: 'Sucursales' | 'Empleados' | 'Productos';
   title: string;
   subtitle?: string;
   href: string;
-  emoji: string;
+  icon: IconComponent;
 }
 
 interface Props {
@@ -61,7 +65,7 @@ export const GlobalSearch: React.FC<Props> = ({ visible, onClose }) => {
           title: l.description_long ?? l.description_short ?? `Sucursal ${l.id}`,
           subtitle: l.code,
           href: `/(tabs)/dashboard`,
-          emoji: '🏬',
+          icon: IconStore,
         }),
       );
 
@@ -80,7 +84,7 @@ export const GlobalSearch: React.FC<Props> = ({ visible, onClose }) => {
           title: e.full_name,
           subtitle: `${e.employee_code ?? '—'}${e.job_title_name ? ` · ${e.job_title_name}` : ''}`,
           href: `/(tabs)/operations/employees/${e.id}`,
-          emoji: '👤',
+          icon: IconUser,
         }),
       );
 
@@ -99,7 +103,7 @@ export const GlobalSearch: React.FC<Props> = ({ visible, onClose }) => {
             i.cost_price ? fmtCurrency(i.cost_price) : 'sin costo'
           }`,
           href: `/(tabs)/operations/inventory`,
-          emoji: '📦',
+          icon: IconBox,
         }),
       );
 
@@ -142,7 +146,7 @@ export const GlobalSearch: React.FC<Props> = ({ visible, onClose }) => {
               flexDirection: 'row',
               alignItems: 'center',
               backgroundColor: palette.dark.surface,
-              borderRadius: 14,
+              borderRadius: radius.md,
               borderWidth: 1,
               borderColor: palette.dark.border,
               paddingHorizontal: 14,
@@ -150,7 +154,7 @@ export const GlobalSearch: React.FC<Props> = ({ visible, onClose }) => {
               gap: 10,
             }}
           >
-            <Text style={{ fontSize: 18 }}>🔍</Text>
+            <IconSearch color={palette.dark.textMuted} size={18} />
             <TextInput
               value={q}
               onChangeText={setQ}
@@ -206,7 +210,7 @@ export const GlobalSearch: React.FC<Props> = ({ visible, onClose }) => {
                   <Text
                     style={{
                       color: palette.dark.textMuted,
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: '700',
                       letterSpacing: 1,
                       marginBottom: 6,
@@ -217,7 +221,7 @@ export const GlobalSearch: React.FC<Props> = ({ visible, onClose }) => {
                   <View
                     style={{
                       backgroundColor: palette.dark.surface,
-                      borderRadius: 14,
+                      borderRadius: radius.md,
                       borderWidth: 1,
                       borderColor: palette.dark.border,
                       overflow: 'hidden',
@@ -238,7 +242,9 @@ export const GlobalSearch: React.FC<Props> = ({ visible, onClose }) => {
                           backgroundColor: pressed ? palette.dark.soft : 'transparent',
                         })}
                       >
-                        <Text style={{ fontSize: 20 }}>{r.emoji}</Text>
+                        <View style={{ width: 34, height: 34, borderRadius: radius.sm, backgroundColor: palette.dark.soft, alignItems: 'center', justifyContent: 'center' }}>
+                          <r.icon color={palette.dark.textDim} size={17} />
+                        </View>
                         <View style={{ flex: 1 }}>
                           <Text
                             style={{ color: palette.dark.text, fontSize: 13, fontWeight: '600' }}
@@ -255,7 +261,7 @@ export const GlobalSearch: React.FC<Props> = ({ visible, onClose }) => {
                             </Text>
                           ) : null}
                         </View>
-                        <Text style={{ color: palette.dark.textMuted, fontSize: 16 }}>›</Text>
+                        <IconChevronRight color={palette.dark.textMuted} size={16} />
                       </Pressable>
                     ))}
                   </View>

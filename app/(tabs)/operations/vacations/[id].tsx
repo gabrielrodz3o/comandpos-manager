@@ -3,11 +3,13 @@ import { View, Text, ScrollView, Pressable, Alert, ActivityIndicator } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Card, LoadingState } from '@components/ui';
+import { Card, LoadingState, IconBarChart, IconClipboard, BackButton } from '@components/ui';
 import { SectionCard } from '@components/dashboard/SectionCard';
 import { palette, shadow } from '@theme/colors';
 import { fmtInt } from '@utils/format';
 import { useVacations, useApproveVacation } from '@hooks/useApprovals';
+
+import { radius } from '@theme/spacing';
 
 const fmtDateLong = (raw?: string): string => {
   if (!raw) return '—';
@@ -130,20 +132,7 @@ export default function VacationDetailScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
             SOLICITUD DE VACACIONES
           </Text>
@@ -170,7 +159,7 @@ export default function VacationDetailScreen() {
                   style={{
                     width: 56,
                     height: 56,
-                    borderRadius: 28,
+                    borderRadius: radius.xl,
                     backgroundColor: palette.dark.primaryDim,
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -203,7 +192,7 @@ export default function VacationDetailScreen() {
                   alignItems: 'center',
                 }}
               >
-                <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 1 }}>
+                <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 1 }}>
                   DÍAS SOLICITADOS
                 </Text>
                 <Text
@@ -227,14 +216,14 @@ export default function VacationDetailScreen() {
               </View>
             </Card>
 
-            <SectionCard title="Saldo de vacaciones" emoji="📊">
+            <SectionCard title="Saldo de vacaciones" icon={IconBarChart}>
               <KvRow label="Año" value={String(vacation.period_year ?? '—')} />
               <KvRow label="Días ganados" value={fmtInt(vacation.days_earned)} />
               <KvRow label="Días tomados" value={fmtInt(vacation.days_taken)} />
               <KvRow label="Saldo disponible" value={`${fmtInt(vacation.days_balance)} días`} />
             </SectionCard>
 
-            <SectionCard title="Detalles" emoji="📋">
+            <SectionCard title="Detalles" icon={IconClipboard}>
               <KvRow label="Status" value={vacation.status} />
               <KvRow label="Solicitada" value={fmtDateLong(vacation.created_at)} />
               {vacation.approved_by_name ? (
@@ -274,14 +263,14 @@ export default function VacationDetailScreen() {
               borderWidth: 1,
               borderColor: '#FECACA',
               height: 50,
-              borderRadius: 14,
+              borderRadius: radius.md,
               alignItems: 'center',
               justifyContent: 'center',
               opacity: processing ? 0.5 : pressed ? 0.85 : 1,
             })}
           >
             <Text style={{ color: palette.dark.danger, fontSize: 14, fontWeight: '700' }}>
-              ✕ Rechazar
+              Rechazar
             </Text>
           </Pressable>
           <Pressable
@@ -291,7 +280,7 @@ export default function VacationDetailScreen() {
               flex: 2,
               backgroundColor: palette.dark.primary,
               height: 50,
-              borderRadius: 14,
+              borderRadius: radius.md,
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
@@ -303,7 +292,7 @@ export default function VacationDetailScreen() {
             {processing ? (
               <ActivityIndicator color="#FFFFFF" size="small" />
             ) : (
-              <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>✓ Aprobar</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>Aprobar</Text>
             )}
           </Pressable>
         </View>

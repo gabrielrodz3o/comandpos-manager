@@ -2,6 +2,8 @@ import React from 'react';
 import { View, ViewProps } from 'react-native';
 import { palette, shadow } from '@theme/colors';
 
+import { radius } from '@theme/spacing';
+
 interface CardProps extends ViewProps {
   variant?: 'default' | 'elevated' | 'outlined' | 'flat';
   padded?: boolean;
@@ -23,7 +25,7 @@ export const Card: React.FC<CardProps> = ({
       style={[
         {
           backgroundColor: c.surface,
-          borderRadius: 18,
+          borderRadius: radius.lg,
           padding: padded ? 18 : 0,
           borderWidth: variant === 'flat' ? 0 : 1,
           borderColor: c.border,

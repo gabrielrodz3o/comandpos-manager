@@ -2,13 +2,15 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, RefreshControl, Pressable, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconBox, IconBuilding, IconSearch, IconStore, BackButton } from '@components/ui';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { palette } from '@theme/colors';
 import { fmtCurrency, fmtInt } from '@utils/format';
 import { useInventory, useWarehouses } from '@hooks/useOperations';
 import type { InventoryItem, StockStatus } from '@/types/operations';
+
+import { radius } from '@theme/spacing';
 
 type StatusFilter = 'all' | 'critical' | 'low' | 'excess';
 
@@ -98,20 +100,7 @@ export default function InventoryScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Inventario
@@ -146,14 +135,14 @@ export default function InventoryScreen() {
                   flexDirection: 'row',
                   alignItems: 'center',
                   backgroundColor: palette.dark.surface,
-                  borderRadius: 12,
+                  borderRadius: radius.sm,
                   borderWidth: 1,
                   borderColor: palette.dark.border,
                   paddingHorizontal: 14,
                   height: 44,
                 }}
               >
-                <Text style={{ fontSize: 14, marginRight: 8 }}>🔍</Text>
+                <View style={{ marginRight: 8 }}><IconSearch color={palette.dark.textMuted} size={16} /></View>
                 <TextInput
                   value={search}
                   onChangeText={setSearch}
@@ -192,7 +181,7 @@ export default function InventoryScreen() {
                         borderColor: active ? palette.dark.text : palette.dark.border,
                         paddingVertical: 7,
                         paddingHorizontal: 14,
-                        borderRadius: 999,
+                        borderRadius: radius.full,
                         opacity: pressed ? 0.85 : 1,
                         flexDirection: 'row',
                         alignItems: 'center',
@@ -227,7 +216,7 @@ export default function InventoryScreen() {
                   <Text
                     style={{
                       color: palette.dark.textMuted,
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: '700',
                       letterSpacing: 1,
                       marginBottom: 6,
@@ -276,7 +265,7 @@ export default function InventoryScreen() {
                   <Text
                     style={{ color: palette.dark.text, fontSize: 14, fontWeight: '700', textAlign: 'center' }}
                   >
-                    {search || statusFilter !== 'all' ? 'Sin resultados' : '✅ Sin productos'}
+                    {search || statusFilter !== 'all' ? 'Sin resultados' : 'Sin productos'}
                   </Text>
                   <Text
                     style={{ color: palette.dark.textDim, fontSize: 12, textAlign: 'center', marginTop: 4 }}
@@ -321,8 +310,8 @@ const StatPill: React.FC<{ label: string; count: number; color: string; bg: stri
   color,
   bg,
 }) => (
-  <View style={{ flex: 1, backgroundColor: bg, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 12 }}>
-    <Text style={{ color, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 }}>
+  <View style={{ flex: 1, backgroundColor: bg, paddingVertical: 10, paddingHorizontal: 10, borderRadius: radius.sm }}>
+    <Text style={{ color, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
       {label.toUpperCase()}
     </Text>
     <Text style={{ color, fontSize: 18, fontWeight: '800', marginTop: 2 }}>{fmtInt(count)}</Text>
@@ -342,7 +331,7 @@ const WarehouseChip: React.FC<{ label: string; active: boolean; onPress: () => v
       borderColor: active ? palette.dark.primary : palette.dark.border,
       paddingVertical: 7,
       paddingHorizontal: 14,
-      borderRadius: 999,
+      borderRadius: radius.full,
       opacity: pressed ? 0.85 : 1,
     })}
   >
@@ -382,13 +371,13 @@ const InventoryRow: React.FC<{ item: InventoryItem; isFirst: boolean }> = ({
           style={{
             width: 40,
             height: 40,
-            borderRadius: 10,
+            borderRadius: radius.sm,
             backgroundColor: sty.bg,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Text style={{ fontSize: 18 }}>📦</Text>
+          <IconBox color={sty.color} size={20} />
         </View>
         <View style={{ flex: 1 }}>
           <Text
@@ -414,7 +403,7 @@ const InventoryRow: React.FC<{ item: InventoryItem; isFirst: boolean }> = ({
           >
             {fmtInt(item.quantity)}
           </Text>
-          <Text style={{ color: palette.dark.textMuted, fontSize: 9 }}>
+          <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
             {item.unit_abbreviation ?? 'und'}
           </Text>
           <View
@@ -426,7 +415,7 @@ const InventoryRow: React.FC<{ item: InventoryItem; isFirst: boolean }> = ({
               marginTop: 3,
             }}
           >
-            <Text style={{ color: sty.color, fontSize: 9, fontWeight: '800', letterSpacing: 0.3 }}>
+            <Text style={{ color: sty.color, fontSize: 11, fontWeight: '800', letterSpacing: 0.3 }}>
               {sty.label.toUpperCase()}
             </Text>
           </View>
@@ -459,9 +448,7 @@ const InventoryRow: React.FC<{ item: InventoryItem; isFirst: boolean }> = ({
                   gap: 8,
                 }}
               >
-                <Text style={{ fontSize: 11 }}>
-                  {wh.is_general ? '🏢' : '🏬'}
-                </Text>
+                {wh.is_general ? <IconBuilding color={palette.dark.textDim} size={14} /> : <IconStore color={palette.dark.textDim} size={14} />}
                 <Text
                   style={{ color: palette.dark.text, fontSize: 12, fontWeight: '600', flex: 1 }}
                   numberOfLines={1}
@@ -469,7 +456,7 @@ const InventoryRow: React.FC<{ item: InventoryItem; isFirst: boolean }> = ({
                   {wh.warehouse_name}
                 </Text>
                 {wh.min_quantity != null ? (
-                  <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>
+                  <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
                     min {fmtInt(wh.min_quantity)}
                   </Text>
                 ) : null}

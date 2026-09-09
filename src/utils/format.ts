@@ -61,3 +61,9 @@ export const pbImageUrl = (
   if (!storage?.collectionId || !storage?.id || !storage?.documents) return null;
   return `${base}/api/files/${storage.collectionId}/${storage.id}/${storage.documents}`;
 };
+
+/** "PEDRO ESPINAL" → "Pedro Espinal" (nombres que llegan en mayúsculas del backend). */
+export const titleCase = (s: string): string =>
+  s
+    .toLowerCase()
+    .replace(/(^|[\s\-'])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());

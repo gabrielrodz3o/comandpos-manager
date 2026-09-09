@@ -2,13 +2,15 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, Pressable, Keyboard } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, Input, Button } from '@components/ui';
+import { Card, Input, Button, IconChevronLeft, IconChevronRight, BackButton } from '@components/ui';
 import { palette } from '@theme/colors';
 import { useGoalsStore, periodKey, goalKey, goalScope, type GoalScope } from '@store/useGoalsStore';
 import { useBusinessStore } from '@store/useBusinessStore';
 import { showToast } from '@store/useToastStore';
 import { filterActiveLocations } from '@/types/business';
 import { locName } from '@utils/format';
+
+import { radius } from '@theme/spacing';
 
 const MONTHS = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
@@ -91,9 +93,7 @@ export default function GoalsScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: palette.dark.bg }} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 16 }}>
         <View>
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Atrás">
-            <Text style={{ color: palette.dark.textMuted, fontSize: 14, fontWeight: '600' }}>‹ Atrás</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <Text style={{ color: palette.dark.text, fontSize: 28, fontWeight: '700', letterSpacing: -0.7, marginTop: 8 }}>
             Metas del mes
           </Text>
@@ -123,7 +123,7 @@ export default function GoalsScreen() {
                       borderColor: active ? palette.dark.text : palette.dark.border,
                       paddingVertical: 8,
                       paddingHorizontal: 14,
-                      borderRadius: 999,
+                      borderRadius: radius.full,
                       opacity: pressed ? 0.85 : 1,
                     })}
                   >
@@ -141,13 +141,13 @@ export default function GoalsScreen() {
         <Card variant="default">
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Pressable onPress={goPrev} hitSlop={12} accessibilityRole="button" accessibilityLabel="Mes anterior">
-              <Text style={{ color: palette.dark.primary, fontSize: 24, fontWeight: '700' }}>‹</Text>
+              <IconChevronLeft color={palette.dark.primary} size={22} strokeWidth={2.4} />
             </Pressable>
             <Text style={{ color: palette.dark.text, fontSize: 16, fontWeight: '700', textTransform: 'capitalize' }}>
               {monthLabel(period)}
             </Text>
             <Pressable onPress={goNext} hitSlop={12} accessibilityRole="button" accessibilityLabel="Mes siguiente">
-              <Text style={{ color: palette.dark.primary, fontSize: 24, fontWeight: '700' }}>›</Text>
+              <IconChevronRight color={palette.dark.primary} size={22} strokeWidth={2.4} />
             </Pressable>
           </View>
         </Card>

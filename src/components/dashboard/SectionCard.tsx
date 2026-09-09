@@ -1,20 +1,21 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Card } from '@components/ui';
+import { Card, IconChevronRight, type IconComponent, IconTrend } from '@components/ui';
 import { palette } from '@theme/colors';
+
+import { radius } from '@theme/spacing';
 
 interface Props {
   title: string;
   subtitle?: string;
-  /** @deprecated usa `icon` (SVG). Se ignora si `icon` está presente. */
-  emoji?: string;
-  icon?: React.ReactNode;
+  /** Icono SVG del set: un componente (`icon={IconTrend}`) o un elemento ya configurado. */
+  icon?: React.ReactNode | IconComponent;
   /** Si se pasa, el encabezado es tocable y muestra "Ver ›" para ir al detalle. */
   onPress?: () => void;
   children: React.ReactNode;
 }
 
-export const SectionCard: React.FC<Props> = ({ title, subtitle, emoji, icon, onPress, children }) => (
+export const SectionCard: React.FC<Props> = ({ title, subtitle, icon, onPress, children }) => (
   <Card variant="default">
     <Pressable
       onPress={onPress}
@@ -32,26 +33,13 @@ export const SectionCard: React.FC<Props> = ({ title, subtitle, emoji, icon, onP
           style={{
             width: 34,
             height: 34,
-            borderRadius: 10,
+            borderRadius: radius.sm,
             backgroundColor: palette.dark.primaryDim,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          {icon}
-        </View>
-      ) : emoji ? (
-        <View
-          style={{
-            width: 34,
-            height: 34,
-            borderRadius: 10,
-            backgroundColor: palette.dark.soft,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Text style={{ fontSize: 16 }}>{emoji}</Text>
+          {typeof icon === 'function' ? React.createElement(icon, { color: palette.dark.primary, size: 18 }) : icon}
         </View>
       ) : null}
       <View style={{ flex: 1 }}>
@@ -67,7 +55,7 @@ export const SectionCard: React.FC<Props> = ({ title, subtitle, emoji, icon, onP
       {onPress ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
           <Text style={{ color: palette.dark.primary, fontSize: 12, fontWeight: '700' }}>Ver</Text>
-          <Text style={{ color: palette.dark.primary, fontSize: 16, fontWeight: '700' }}>›</Text>
+          <IconChevronRight color={palette.dark.primary} size={14} strokeWidth={2.4} />
         </View>
       ) : null}
     </Pressable>

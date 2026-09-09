@@ -2,13 +2,15 @@ import React, { useMemo } from 'react';
 import { View, Text, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconBank, type IconComponent, IconInvoice, IconLock, BackButton } from '@components/ui';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { palette } from '@theme/colors';
 import { fmtCurrency, fmtInt } from '@utils/format';
 import { useCashPosition } from '@hooks/useAdmin';
 import type { CashBox, TreasuryAccount, BankAccount } from '@/types/admin';
+
+import { radius } from '@theme/spacing';
 
 const money = (n: unknown, cur = 'DOP') => fmtCurrency(n, cur, 2);
 
@@ -69,20 +71,7 @@ export default function CashPositionScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Posición de Efectivo
@@ -125,14 +114,14 @@ export default function CashPositionScreen() {
                     }}
                   >
                     <View>
-                      <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 1 }}>
+                      <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 1 }}>
                         EFECTIVO TOTAL · {b.currency}
                       </Text>
                       <Text style={{ color: palette.dark.text, fontSize: 26, fontWeight: '800', letterSpacing: -0.8, marginTop: 2 }}>
                         {money(b.total, b.currency)}
                       </Text>
                     </View>
-                    <Text style={{ fontSize: 30 }}>🏦</Text>
+                    <IconBank color={palette.dark.primary} size={30} strokeWidth={1.6} />
                   </View>
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <Breakdown label="Cajas" value={money(b.cash, b.currency)} />
@@ -152,7 +141,7 @@ export default function CashPositionScreen() {
 
               {/* Cajas abiertas */}
               {boxes.length > 0 ? (
-                <Section title={`Cajas abiertas (${boxes.length})`} emoji="🧾">
+                <Section title={`Cajas abiertas (${boxes.length})`} icon={IconInvoice}>
                   {boxes.map((bx, i) => (
                     <BoxRow key={`bx-${bx.entry_id}-${i}`} box={bx} isFirst={i === 0} />
                   ))}
@@ -161,7 +150,7 @@ export default function CashPositionScreen() {
 
               {/* Tesorería */}
               {treasury.length > 0 ? (
-                <Section title="Bóveda / Caja Principal" emoji="🔐">
+                <Section title="Bóveda / Caja Principal" icon={IconLock}>
                   {treasury.map((t, i) => (
                     <TreasuryRow key={`tr-${t.id}`} acc={t} isFirst={i === 0} />
                   ))}
@@ -170,7 +159,7 @@ export default function CashPositionScreen() {
 
               {/* Bancos */}
               {banks.length > 0 ? (
-                <Section title="Cuentas bancarias" emoji="🏛️">
+                <Section title="Cuentas bancarias" icon={IconBank}>
                   {banks.map((bk, i) => (
                     <BankRow key={`bk-${bk.account_id}`} acc={bk} isFirst={i === 0} />
                   ))}
@@ -185,8 +174,8 @@ export default function CashPositionScreen() {
 }
 
 const Breakdown: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <View style={{ flex: 1, backgroundColor: palette.dark.soft, borderRadius: 10, padding: 10 }}>
-    <Text style={{ color: palette.dark.textMuted, fontSize: 9, fontWeight: '700', letterSpacing: 0.3 }} numberOfLines={1}>
+  <View style={{ flex: 1, backgroundColor: palette.dark.soft, borderRadius: radius.sm, padding: 10 }}>
+    <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.3 }} numberOfLines={1}>
       {label.toUpperCase()}
     </Text>
     <Text style={{ color: palette.dark.text, fontSize: 13, fontWeight: '800', marginTop: 3 }} numberOfLines={1}>
@@ -195,14 +184,14 @@ const Breakdown: React.FC<{ label: string; value: string }> = ({ label, value })
   </View>
 );
 
-const Section: React.FC<{ title: string; emoji: string; children: React.ReactNode }> = ({
+const Section: React.FC<{ title: string; icon: IconComponent; children: React.ReactNode }> = ({
   title,
-  emoji,
+  icon: Icon,
   children,
 }) => (
   <Card variant="default" padded={false}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 14, paddingBottom: 8 }}>
-      <Text style={{ fontSize: 15 }}>{emoji}</Text>
+      <Icon color={palette.dark.primary} size={16} strokeWidth={2.2} />
       <Text style={{ color: palette.dark.text, fontSize: 14, fontWeight: '700' }}>{title}</Text>
     </View>
     {children}

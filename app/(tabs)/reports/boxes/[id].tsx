@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Card, Skeleton, LoadingState } from '@components/ui';
+import { Card, Skeleton, LoadingState, IconAlertCircle, IconAlertTriangle, IconCard, IconCheckCircle, IconClock, type IconComponent, IconGift, IconInvoice, IconMoney, IconRefresh, IconTrend, IconUnlock, BackButton } from '@components/ui';
 import { SectionCard } from '@components/dashboard/SectionCard';
 import { palette } from '@theme/colors';
 import { fmtCurrency, fmtInt } from '@utils/format';
@@ -25,6 +25,8 @@ import type {
   BoxPayment,
   BoxDenominationGroup,
 } from '@/types/reports';
+
+import { radius } from '@theme/spacing';
 
 type TabKey = 'resumen' | 'movimientos' | 'facturas' | 'cortesias' | 'nc';
 
@@ -59,13 +61,13 @@ const shiftDuration = (open?: string | null, close?: string | null): string => {
 // ── Estado del balance → color / etiqueta / emoji ────────────────────
 const STATUS_META: Record<
   BoxBalanceStatus,
-  { label: string; color: string; bg: string; emoji: string }
+  { label: string; color: string; bg: string; icon: IconComponent }
 > = {
-  CUADRADA: { label: 'CUADRADA', color: palette.dark.success, bg: '#D1FAE5', emoji: '✅' },
-  SOBRANTE: { label: 'SOBRANTE', color: '#B45309', bg: '#FEF3C7', emoji: '📈' },
-  FALTANTE: { label: 'FALTANTE', color: palette.dark.danger, bg: '#FEE2E2', emoji: '⚠️' },
-  ABIERTA: { label: 'ABIERTA', color: palette.dark.info, bg: '#DBEAFE', emoji: '🔓' },
-  SIN_CERRAR: { label: 'SIN CERRAR', color: palette.dark.textMuted, bg: palette.dark.soft, emoji: '⏳' },
+  CUADRADA: { label: 'CUADRADA', color: palette.dark.success, bg: '#D1FAE5', icon: IconCheckCircle },
+  SOBRANTE: { label: 'SOBRANTE', color: '#B45309', bg: '#FEF3C7', icon: IconTrend },
+  FALTANTE: { label: 'FALTANTE', color: palette.dark.danger, bg: '#FEE2E2', icon: IconAlertTriangle },
+  ABIERTA: { label: 'ABIERTA', color: palette.dark.info, bg: '#DBEAFE', icon: IconUnlock },
+  SIN_CERRAR: { label: 'SIN CERRAR', color: palette.dark.textMuted, bg: palette.dark.soft, icon: IconClock },
 };
 
 const KvRow: React.FC<{
@@ -208,20 +210,7 @@ export default function BoxDetailScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={goBack}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={goBack} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.textDim, fontSize: 11, fontWeight: '500', letterSpacing: 0.5 }}>
               CIERRE DE CAJA
@@ -245,7 +234,7 @@ export default function BoxDetailScreen() {
               <Text
                 style={{
                   color: box.is_open ? '#92400E' : palette.dark.success,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: '800',
                   letterSpacing: 0.5,
                 }}
@@ -282,13 +271,13 @@ export default function BoxDetailScreen() {
                   style={{
                     width: 44,
                     height: 44,
-                    borderRadius: 12,
+                    borderRadius: radius.sm,
                     backgroundColor: palette.dark.primaryDim,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  <Text style={{ fontSize: 22 }}>💰</Text>
+                  <IconMoney color={palette.dark.primary} size={22} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: palette.dark.text, fontSize: 15, fontWeight: '700' }}>
@@ -316,13 +305,13 @@ export default function BoxDetailScreen() {
                   flexDirection: 'row',
                   gap: 10,
                   padding: 14,
-                  borderRadius: 14,
+                  borderRadius: radius.md,
                   backgroundColor: discrepancies.hasFaltante ? '#FEE2E2' : '#FEF3C7',
                   borderWidth: 1,
                   borderColor: discrepancies.hasFaltante ? '#FCA5A5' : '#FDE68A',
                 }}
               >
-                <Text style={{ fontSize: 18 }}>{discrepancies.hasFaltante ? '⛔' : '⚠️'}</Text>
+                {discrepancies.hasFaltante ? <IconAlertCircle color={palette.dark.danger} size={20} strokeWidth={2.2} /> : <IconAlertTriangle color={palette.dark.warning} size={20} strokeWidth={2.2} />}
                 <View style={{ flex: 1 }}>
                   <Text
                     style={{
@@ -356,7 +345,7 @@ export default function BoxDetailScreen() {
               style={{
                 flexDirection: 'row',
                 backgroundColor: palette.dark.soft,
-                borderRadius: 12,
+                borderRadius: radius.sm,
                 padding: 3,
                 gap: 3,
               }}
@@ -376,7 +365,7 @@ export default function BoxDetailScreen() {
                   style={{
                     flex: 1,
                     paddingVertical: 9,
-                    borderRadius: 10,
+                    borderRadius: radius.sm,
                     backgroundColor: tab === k ? palette.dark.surface : 'transparent',
                     alignItems: 'center',
                   }}
@@ -420,7 +409,7 @@ export default function BoxDetailScreen() {
                       <SectionCard
                         title="Métodos de pago"
                         subtitle={`${typePayments.length} métodos`}
-                        emoji="💳"
+                        icon={IconCard}
                       >
                         <View style={{ gap: 10 }}>
                           {typePayments.map((p) => (
@@ -453,7 +442,7 @@ export default function BoxDetailScreen() {
                         subtitle={`${s.manual_movements?.entries_count ?? 0} entradas · ${
                           s.manual_movements?.exits_count ?? 0
                         } salidas`}
-                        emoji="🔄"
+                        icon={IconRefresh}
                       >
                         <View style={{ gap: 8 }}>
                           {movs.map((m, idx) => {
@@ -486,7 +475,7 @@ export default function BoxDetailScreen() {
                                     </Text>
                                   ) : null}
                                   {m.user_name ? (
-                                    <Text style={{ color: palette.dark.textMuted, fontSize: 10, marginTop: 1 }}>
+                                    <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 1 }}>
                                       {m.user_name}
                                     </Text>
                                   ) : null}
@@ -537,7 +526,7 @@ export default function BoxDetailScreen() {
                     subtitle={`${invoices.length} facturas · ${money(
                       invoices.reduce((s, i) => s + Number(i.total_amount ?? 0), 0),
                     )}`}
-                    emoji="🧾"
+                    icon={IconInvoice}
                   >
                     <View style={{ gap: 10 }}>
                       {invoices.map((inv, idx) => (
@@ -569,7 +558,7 @@ export default function BoxDetailScreen() {
                               {money(inv.total_amount, inv.currency_code ?? 'DOP')}
                             </Text>
                             {Number(inv.invoice_tip) ? (
-                              <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>
+                              <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
                                 propina {money(inv.invoice_tip)}
                               </Text>
                             ) : null}
@@ -599,7 +588,7 @@ export default function BoxDetailScreen() {
                           s.courtesies?.total_courtesies_sale ?? 0,
                           s.out_currency,
                         )}`}
-                        emoji="🎁"
+                        icon={IconGift}
                       >
                         <View style={{ gap: 10 }}>
                           {cs.map((c, idx) => (
@@ -676,7 +665,7 @@ export default function BoxDetailScreen() {
                           s.credit_notes?.total_credited ?? 0,
                           s.out_currency,
                         )} acreditado`}
-                        emoji="🧾"
+                        icon={IconInvoice}
                       >
                         <View style={{ gap: 10 }}>
                           {notes.map((nc, idx) => (
@@ -791,7 +780,7 @@ const CurrencyBalanceCard: React.FC<{
             style={{
               width: 38,
               height: 38,
-              borderRadius: 12,
+              borderRadius: radius.sm,
               backgroundColor: palette.dark.primaryDim,
               alignItems: 'center',
               justifyContent: 'center',
@@ -803,7 +792,7 @@ const CurrencyBalanceCard: React.FC<{
             <Text style={{ color: palette.dark.text, fontSize: 14, fontWeight: '700' }}>
               Balance {cur}
             </Text>
-            <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>Total ventas del turno</Text>
+            <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>Total ventas del turno</Text>
           </View>
         </View>
         <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '800', letterSpacing: -0.5 }}>
@@ -818,14 +807,14 @@ const CurrencyBalanceCard: React.FC<{
           alignItems: 'center',
           justifyContent: 'space-between',
           backgroundColor: meta.bg,
-          borderRadius: 12,
+          borderRadius: radius.sm,
           paddingHorizontal: 12,
           paddingVertical: 10,
           marginBottom: 12,
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Text style={{ fontSize: 16 }}>{meta.emoji}</Text>
+          <meta.icon color={meta.color} size={16} strokeWidth={2.2} />
           <Text style={{ color: meta.color, fontSize: 13, fontWeight: '800', letterSpacing: 0.3 }}>
             {meta.label}
           </Text>
@@ -896,11 +885,11 @@ const CurrencyBalanceCard: React.FC<{
             paddingHorizontal: 10,
             paddingVertical: 8,
             backgroundColor: '#FEF3C7',
-            borderRadius: 10,
+            borderRadius: radius.sm,
           }}
         >
           <Text style={{ color: '#92400E', fontSize: 11, fontWeight: '600', flex: 1 }}>
-            🎁 Cortesías (informativo · no afecta caja)
+            Cortesías (informativo · no afecta caja)
           </Text>
           <Text style={{ color: '#92400E', fontSize: 12, fontWeight: '700' }}>
             {money(b.courtesies_amount, cur)}
@@ -932,7 +921,7 @@ const CurrencyBalanceCard: React.FC<{
               }}
             >
               <Text style={{ color: palette.dark.textDim, fontSize: 12 }}>
-                {d.type === 'BILL' ? '💵' : '🪙'} {cur} {d.value.toLocaleString('es-DO')}
+                {d.type === 'BILL' ? 'Billete' : 'Moneda'} {cur} {d.value.toLocaleString('es-DO')}
               </Text>
               <Text style={{ color: palette.dark.textMuted, fontSize: 12 }}>× {d.quantity}</Text>
               <Text style={{ color: palette.dark.text, fontSize: 12, fontWeight: '600' }}>
@@ -985,7 +974,7 @@ const PaymentMethodRow: React.FC<{ p: BoxPayment }> = ({ p }) => {
         paddingVertical: 8,
         paddingHorizontal: 10,
         backgroundColor: palette.dark.soft,
-        borderRadius: 12,
+        borderRadius: radius.sm,
       }}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -995,7 +984,7 @@ const PaymentMethodRow: React.FC<{ p: BoxPayment }> = ({ p }) => {
             <Text style={{ color: palette.dark.textMuted, fontWeight: '500' }}> · {cur}</Text>
           </Text>
           {p.is_external ? (
-            <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>
+            <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
               liquida plataforma · no es efectivo
             </Text>
           ) : null}

@@ -8,6 +8,9 @@ export interface IconProps {
   strokeWidth?: number;
 }
 
+/** Un icono del set: se pasa como componente (`icon={IconTrend}`) y quien lo renderiza decide color/tamaño. */
+export type IconComponent = (p: IconProps) => React.JSX.Element;
+
 const base = (p: IconProps) => ({
   color: p.color ?? palette.dark.textDim,
   size: p.size ?? 22,
@@ -272,6 +275,379 @@ export const IconBot = (p: IconProps) => {
       <Path d="M12 4v4M2 13h2m16 0h2" stroke={color} strokeWidth={sw} strokeLinecap="round" />
       <Circle cx={9} cy={14} r={1} fill={color} />
       <Circle cx={15} cy={14} r={1} fill={color} />
+    </Svg>
+  );
+};
+
+/** Chevron izquierda — botón atrás / mes anterior */
+export const IconChevronLeft = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="m15 18-6-6 6-6" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Chevron derecha — filas navegables */
+export const IconChevronRight = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="m9 18 6-6-6-6" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Flecha arriba — enviar */
+export const IconArrowUp = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 19V5m-7 7 7-7 7 7" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Lupa — buscadores */
+export const IconSearch = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="11" cy="11" r="8" stroke={color} strokeWidth={sw} />
+      <Path d="m21 21-4.35-4.35" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Check — seleccionado / hecho */
+export const IconCheck = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M20 6 9 17l-5-5" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Check en círculo — estados OK */
+export const IconCheckCircle = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="m22 4-10 10.01-3-3" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Cerrar / quitar */
+export const IconX = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M18 6 6 18M6 6l12 12" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Advertencia */
+export const IconAlertTriangle = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M12 9v4m0 4h.01" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Alerta / crítico */
+export const IconAlertCircle = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="12" r="10" stroke={color} strokeWidth={sw} />
+      <Path d="M12 8v4m0 4h.01" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Reloj — hora / tiempo */
+export const IconClock = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="12" r="10" stroke={color} strokeWidth={sw} />
+      <Path d="M12 6v6l4 2" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Objetivo / concentración */
+export const IconTarget = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="12" r="10" stroke={color} strokeWidth={sw} />
+      <Circle cx="12" cy="12" r="6" stroke={color} strokeWidth={sw} />
+      <Circle cx="12" cy="12" r="2" stroke={color} strokeWidth={sw} />
+    </Svg>
+  );
+};
+
+/** Tendencia descendente */
+export const IconTrendDown = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="m3 7 6 6 4-4 8 8M21 17v-6m0 6h-6" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Barras — estadística */
+export const IconBarChart = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M18 20V10M12 20V4M6 20v-6" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Transferencia */
+export const IconRepeat = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Ajuste / editar */
+export const IconEdit = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Merma / eliminar */
+export const IconTrash = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Conversión / recalcular */
+export const IconRefresh = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M23 4v6h-6M1 20v-6h6" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Posición / puesto */
+export const IconBriefcase = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="2" y="7" width="20" height="14" rx="2" stroke={color} strokeWidth={sw} />
+      <Path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Ubicación / sucursal activa */
+export const IconPin = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx="12" cy="10" r="3" stroke={color} strokeWidth={sw} />
+    </Svg>
+  );
+};
+
+/** Cortesías */
+export const IconGift = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M20 12v10H4V12M2 7h20v5H2V7ZM12 22V7" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7Zm0 0h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Bóveda / bloqueado */
+export const IconLock = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="3" y="11" width="18" height="11" rx="2" stroke={color} strokeWidth={sw} />
+      <Path d="M7 11V7a5 5 0 0 1 10 0v4" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Caja abierta */
+export const IconUnlock = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="3" y="11" width="18" height="11" rx="2" stroke={color} strokeWidth={sw} />
+      <Path d="M7 11V7a5 5 0 0 1 9.9-1" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Banco / efectivo consolidado */
+export const IconBank = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M3 22h18M6 18v-7m4 7v-7m4 7v-7m4 7v-7M2 11l10-7 10 7H2Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Edificio — almacén general / proveedor */
+export const IconBuilding = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="4" y="2" width="16" height="20" rx="2" stroke={color} strokeWidth={sw} />
+      <Path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Turno de día */
+export const IconSun = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="12" r="4" stroke={color} strokeWidth={sw} />
+      <Path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Nota de voz */
+export const IconMic = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Detener grabación */
+export const IconStop = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="6" y="6" width="12" height="12" rx="2" stroke={color} strokeWidth={sw} />
+    </Svg>
+  );
+};
+
+/** Herramienta — consultas ejecutadas */
+export const IconTool = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Acción protegida */
+export const IconShield = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Documento / PDF */
+export const IconFile = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M14 2v6h6M16 13H8m8 4H8m2-8H8" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Detalle / listado */
+export const IconClipboard = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Rect x="8" y="2" width="8" height="4" rx="1" stroke={color} strokeWidth={sw} />
+    </Svg>
+  );
+};
+
+/** Etiqueta / descuento */
+export const IconTag = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M7 7h.01" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Ticket promedio */
+export const IconTicket = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M2 9a3 3 0 0 1 0 6v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a3 3 0 0 1 0-6V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v3Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M13 5v2m0 4v2m0 4v2" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Entradas / por pagar */
+export const IconInbox = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M22 12h-6l-2 3h-4l-2-3H2" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Persona */
+export const IconUser = (p: IconProps) => {
+  const { color, size, sw } = base(p);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx="12" cy="7" r="4" stroke={color} strokeWidth={sw} />
     </Svg>
   );
 };

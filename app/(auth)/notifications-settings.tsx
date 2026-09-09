@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, Switch, Pressable, Alert, Platform, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Card, Button } from '@components/ui';
+import { Card, Button, BackButton } from '@components/ui';
 import { palette } from '@theme/colors';
 import { fmtCurrency } from '@utils/format';
 import { registerComandiPush } from '@/services/comandiChat';
@@ -15,6 +15,8 @@ import {
   disablePushToken,
   type NotificationPrefs,
 } from '@services/notifications';
+
+import { radius } from '@theme/spacing';
 
 interface RowProps {
   label: string;
@@ -92,7 +94,7 @@ const ThresholdEditor: React.FC<{
           style={{
             borderWidth: 1,
             borderColor: palette.dark.border,
-            borderRadius: 12,
+            borderRadius: radius.sm,
             paddingHorizontal: 14,
             height: 44,
             color: palette.dark.text,
@@ -119,7 +121,7 @@ const ThresholdEditor: React.FC<{
                   borderColor: active ? palette.dark.text : palette.dark.border,
                   paddingVertical: 7,
                   paddingHorizontal: 12,
-                  borderRadius: 999,
+                  borderRadius: radius.full,
                   opacity: pressed ? 0.85 : 1,
                 })}
               >
@@ -210,20 +212,7 @@ export default function NotificationsSettingsScreen() {
           gap: 12,
         }}
       >
-        <Pressable
-          onPress={() => router.back()}
-          style={({ pressed }) => ({
-            width: 38,
-            height: 38,
-            borderRadius: 12,
-            backgroundColor: palette.dark.soft,
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-        </Pressable>
+        <BackButton onPress={() => router.back()} />
         <View style={{ flex: 1 }}>
           <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
             Notificaciones
@@ -283,13 +272,13 @@ export default function NotificationsSettingsScreen() {
             </Card>
 
             <Card variant="default">
-              <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 0.8, marginBottom: 6 }}>
+              <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8, marginBottom: 6 }}>
                 EXPO PUSH TOKEN
               </Text>
               <Text style={{ color: palette.dark.text, fontSize: 11, fontFamily: 'monospace' }} numberOfLines={2}>
                 {prefs.expoPushToken ?? '—'}
               </Text>
-              <Text style={{ color: palette.dark.textMuted, fontSize: 10, marginTop: 8, lineHeight: 14 }}>
+              <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 8, lineHeight: 14 }}>
                 Tu backend usará este token para enviar push notifications a este dispositivo.
               </Text>
             </Card>

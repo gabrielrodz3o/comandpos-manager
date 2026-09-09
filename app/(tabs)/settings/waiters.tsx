@@ -15,7 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconX, BackButton } from '@components/ui';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
 import { palette, shadow } from '@theme/colors';
@@ -28,6 +28,8 @@ import {
   useResetWaiterPin,
 } from '@hooks/useManagement';
 import type { Waiter } from '@/types/management';
+
+import { radius } from '@theme/spacing';
 
 const initials = (name: string): string =>
   (name || '?')
@@ -146,20 +148,7 @@ export default function WaitersScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Meseros
@@ -175,7 +164,7 @@ export default function WaitersScreen() {
               backgroundColor: palette.dark.primary,
               paddingHorizontal: 14,
               height: 38,
-              borderRadius: 10,
+              borderRadius: radius.sm,
               alignItems: 'center',
               justifyContent: 'center',
               opacity: !eff.locationId ? 0.4 : pressed ? 0.85 : 1,
@@ -284,7 +273,7 @@ export default function WaitersScreen() {
                       backgroundColor: pressed ? '#FEF2F2' : 'transparent',
                     })}
                   >
-                    <Text style={{ color: palette.dark.danger, fontSize: 14 }}>✕</Text>
+                    <IconX color={palette.dark.danger} size={14} strokeWidth={2.4} />
                   </Pressable>
                 </View>
               ))}
@@ -304,8 +293,8 @@ export default function WaitersScreen() {
               onPress={(e) => e.stopPropagation()}
               style={{
                 backgroundColor: palette.dark.surface,
-                borderTopLeftRadius: 28,
-                borderTopRightRadius: 28,
+                borderTopLeftRadius: radius.xl,
+                borderTopRightRadius: radius.xl,
                 padding: 24,
                 paddingBottom: 36,
               }}
@@ -335,7 +324,7 @@ export default function WaitersScreen() {
                 style={{
                   borderWidth: 1,
                   borderColor: palette.dark.border,
-                  borderRadius: 12,
+                  borderRadius: radius.sm,
                   padding: 14,
                   color: palette.dark.text,
                   fontSize: 15,
@@ -355,7 +344,7 @@ export default function WaitersScreen() {
                     flex: 1,
                     backgroundColor: palette.dark.soft,
                     height: 48,
-                    borderRadius: 12,
+                    borderRadius: radius.sm,
                     alignItems: 'center',
                     justifyContent: 'center',
                     opacity: pressed ? 0.85 : 1,
@@ -370,7 +359,7 @@ export default function WaitersScreen() {
                     flex: 2,
                     backgroundColor: palette.dark.primary,
                     height: 48,
-                    borderRadius: 12,
+                    borderRadius: radius.sm,
                     alignItems: 'center',
                     justifyContent: 'center',
                     opacity: !nameInput.trim() || saving ? 0.5 : pressed ? 0.85 : 1,

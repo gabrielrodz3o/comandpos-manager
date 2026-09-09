@@ -4,6 +4,8 @@ import { palette, chartPalette } from '@theme/colors';
 import { fmtCurrency, fmtInt, fmtPct } from '@utils/format';
 import type { TopCustomer } from '@/types/reports';
 
+import { radius } from '@theme/spacing';
+
 interface Props {
   data: TopCustomer[];
 }
@@ -34,11 +36,11 @@ export const TopCustomersList: React.FC<Props> = ({ data }) => {
           gap: 10,
           backgroundColor: palette.dark.soft,
           padding: 10,
-          borderRadius: 10,
+          borderRadius: radius.sm,
         }}
       >
         <View style={{ flex: 1 }}>
-          <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 0.5 }}>
+          <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
             TOP {top.length}
           </Text>
           <Text style={{ color: palette.dark.text, fontSize: 14, fontWeight: '800', marginTop: 2 }}>
@@ -46,7 +48,7 @@ export const TopCustomersList: React.FC<Props> = ({ data }) => {
           </Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 0.5 }}>
+          <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>
             FACTURAS
           </Text>
           <Text style={{ color: palette.dark.text, fontSize: 14, fontWeight: '800', marginTop: 2 }}>
@@ -88,7 +90,7 @@ export const TopCustomersList: React.FC<Props> = ({ data }) => {
                 <Text style={{ color: palette.dark.text, fontSize: 13, fontWeight: '700' }}>
                   {fmtCurrency(sales)}
                 </Text>
-                <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>
+                <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
                   {fmtInt(customerInvoices(c))} fact. · {fmtPct(concentration, 0)} del top
                 </Text>
               </View>

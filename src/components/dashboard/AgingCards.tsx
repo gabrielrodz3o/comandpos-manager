@@ -3,6 +3,8 @@ import { View, Text } from 'react-native';
 import { palette } from '@theme/colors';
 import { fmtCurrency, fmtPct } from '@utils/format';
 
+import { type IconComponent, IconInbox, IconMoney } from '@components/ui';
+
 interface Props {
   receivable?: Record<string, number>;
   payable?: Record<string, number>;
@@ -28,13 +30,13 @@ const RISK_COLORS = ['#10B981', '#F59E0B', '#F97316', '#EF4444'];
 const AgingBlock: React.FC<{
   title: string;
   data: ReturnType<typeof normalize>;
-  emoji: string;
-}> = ({ title, data, emoji }) => {
+  icon: IconComponent;
+}> = ({ title, data, icon: Icon }) => {
   if (!data || data.total <= 0) return null;
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-        <Text style={{ fontSize: 14 }}>{emoji}</Text>
+        <Icon color={palette.dark.textDim} size={15} strokeWidth={2.2} />
         <Text style={{ color: palette.dark.text, fontSize: 13, fontWeight: '700' }}>
           {title}
         </Text>
@@ -66,7 +68,7 @@ const AgingBlock: React.FC<{
               <Text style={{ color: palette.dark.text, fontSize: 11, fontWeight: '700' }}>
                 {fmtCurrency(value)}
               </Text>
-              <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '600', width: 36, textAlign: 'right' }}>
+              <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '600', width: 36, textAlign: 'right' }}>
                 {fmtPct(pct, 0)}
               </Text>
             </View>
@@ -85,9 +87,9 @@ export const AgingCards: React.FC<Props> = ({ receivable, payable }) => {
 
   return (
     <View style={{ flexDirection: 'row', gap: 14 }}>
-      <AgingBlock title="Por cobrar (CxC)" emoji="💸" data={cxc} />
+      <AgingBlock title="Por cobrar (CxC)" icon={IconMoney} data={cxc} />
       <View style={{ width: 1, backgroundColor: palette.dark.border }} />
-      <AgingBlock title="Por pagar (CxP)" emoji="📥" data={cxp} />
+      <AgingBlock title="Por pagar (CxP)" icon={IconInbox} data={cxp} />
     </View>
   );
 };

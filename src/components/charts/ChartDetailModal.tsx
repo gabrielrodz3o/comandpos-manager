@@ -3,6 +3,8 @@ import { View, Text, Modal, Pressable, ScrollView } from 'react-native';
 import { palette } from '@theme/colors';
 import { fmtCurrency, fmtInt } from '@utils/format';
 
+import { radius } from '@theme/spacing';
+
 export interface DataPointDetail {
   label: string;
   /** Etiqueta del eje X (fecha, categoría, etc.) */
@@ -31,8 +33,8 @@ export const ChartDetailModal: React.FC<Props> = ({ visible, detail, onClose }) 
         onPress={(e) => e.stopPropagation()}
         style={{
           backgroundColor: palette.dark.surface,
-          borderTopLeftRadius: 28,
-          borderTopRightRadius: 28,
+          borderTopLeftRadius: radius.xl,
+          borderTopRightRadius: radius.xl,
           paddingTop: 14,
           paddingBottom: 36,
           maxHeight: '75%',

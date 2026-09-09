@@ -1,14 +1,17 @@
 import { Tabs } from 'expo-router';
 import { View, Image } from 'react-native';
 import { palette } from '@theme/colors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconBolt, IconGrid, IconTrend, IconBox, IconSettings, type IconProps } from '@components/ui';
+
+import { radius } from '@theme/spacing';
 
 const ComandiTabIcon = ({ focused }: { focused: boolean }) => (
   <View
     style={{
       width: 40,
       height: 34,
-      borderRadius: 11,
+      borderRadius: radius.sm,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: focused ? palette.dark.primaryDim : 'transparent',
@@ -33,7 +36,7 @@ const TabIcon = ({
     style={{
       width: 40,
       height: 34,
-      borderRadius: 11,
+      borderRadius: radius.sm,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: focused ? palette.dark.primaryDim : 'transparent',
@@ -44,6 +47,10 @@ const TabIcon = ({
 );
 
 export default function TabsLayout() {
+  // Antes: height 84 / paddingBottom 24 fijos → sobraba en iPhone SE/Android con
+  // botones y faltaba con gestos. Ahora sigue al inset real del dispositivo.
+  const insets = useSafeAreaInsets();
+  const bottom = Math.max(insets.bottom - 8, 10);
   return (
     <Tabs
       screenOptions={{
@@ -54,14 +61,14 @@ export default function TabsLayout() {
           backgroundColor: palette.dark.surface,
           borderTopColor: palette.dark.border,
           borderTopWidth: 1,
-          height: 84,
+          height: 60 + bottom,
           paddingTop: 6,
-          paddingBottom: 24,
+          paddingBottom: bottom,
           shadowOpacity: 0,
           elevation: 0,
         },
         tabBarLabelStyle: {
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: '600',
           letterSpacing: -0.1,
         },

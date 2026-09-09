@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, RefreshControl, Pressable, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, LoadingState, InlineFetchingBar, RangePickerSheet, IconCalendar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, RangePickerSheet, IconCalendar, IconBox, IconCart, type IconComponent, IconEdit, IconInbox, IconLayers, IconRefresh, IconRepeat, IconSearch, IconTrash, BackButton } from '@components/ui';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
@@ -12,6 +12,8 @@ import { fmtCurrency, fmtInt } from '@utils/format';
 import { isoDate, resolvePreset } from '@utils/dates';
 import { useKardex } from '@hooks/useOperations';
 import type { KardexRow, KardexSourceType } from '@/types/operations';
+
+import { radius } from '@theme/spacing';
 
 type RangeKey = 'today' | '7d' | 'month' | 'custom';
 type CustomRange = { start: string; end: string };
@@ -50,16 +52,16 @@ const resolveRange = (key: RangeKey, custom: CustomRange | null): { start: strin
   return resolvePreset(-1); // mes actual
 };
 
-// Origen del movimiento → etiqueta + emoji (entrada/salida lo da el signo).
-const SOURCE_META: Record<string, { label: string; emoji: string }> = {
-  sale: { label: 'Venta', emoji: '🛒' },
-  purchase: { label: 'Compra', emoji: '📥' },
-  transfer: { label: 'Transferencia', emoji: '🔁' },
-  adjustment: { label: 'Ajuste', emoji: '✏️' },
-  waste: { label: 'Merma', emoji: '🗑️' },
-  conversion: { label: 'Conversión', emoji: '🔄' },
-  production: { label: 'Producción', emoji: '🏭' },
-  other: { label: 'Movimiento', emoji: '📦' },
+// Origen del movimiento → etiqueta + icono (entrada/salida lo da el signo).
+const SOURCE_META: Record<string, { label: string; icon: IconComponent }> = {
+  sale: { label: 'Venta', icon: IconCart },
+  purchase: { label: 'Compra', icon: IconInbox },
+  transfer: { label: 'Transferencia', icon: IconRepeat },
+  adjustment: { label: 'Ajuste', icon: IconEdit },
+  waste: { label: 'Merma', icon: IconTrash },
+  conversion: { label: 'Conversión', icon: IconRefresh },
+  production: { label: 'Producción', icon: IconLayers },
+  other: { label: 'Movimiento', icon: IconBox },
 };
 
 const SOURCE_FILTERS: { k: SourceKey; label: string }[] = [
@@ -137,20 +139,7 @@ export default function KardexScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Movimientos
@@ -189,7 +178,7 @@ export default function KardexScreen() {
                         borderWidth: 1,
                         borderColor: active ? palette.dark.text : palette.dark.border,
                         paddingVertical: 9,
-                        borderRadius: 10,
+                        borderRadius: radius.sm,
                         alignItems: 'center',
                         opacity: pressed ? 0.85 : 1,
                       })}
@@ -216,7 +205,7 @@ export default function KardexScreen() {
                     backgroundColor: range === 'custom' ? palette.dark.text : palette.dark.surface,
                     borderWidth: 1,
                     borderColor: range === 'custom' ? palette.dark.text : palette.dark.border,
-                    borderRadius: 10,
+                    borderRadius: radius.sm,
                     alignItems: 'center',
                     justifyContent: 'center',
                     opacity: pressed ? 0.85 : 1,
@@ -232,14 +221,14 @@ export default function KardexScreen() {
                   flexDirection: 'row',
                   alignItems: 'center',
                   backgroundColor: palette.dark.surface,
-                  borderRadius: 12,
+                  borderRadius: radius.sm,
                   borderWidth: 1,
                   borderColor: palette.dark.border,
                   paddingHorizontal: 14,
                   height: 44,
                 }}
               >
-                <Text style={{ fontSize: 14, marginRight: 8 }}>🔍</Text>
+                <View style={{ marginRight: 8 }}><IconSearch color={palette.dark.textMuted} size={16} /></View>
                 <TextInput
                   value={search}
                   onChangeText={(t) => {
@@ -271,7 +260,7 @@ export default function KardexScreen() {
                         borderColor: active ? palette.dark.primary : palette.dark.border,
                         paddingVertical: 7,
                         paddingHorizontal: 14,
-                        borderRadius: 999,
+                        borderRadius: radius.full,
                         opacity: pressed ? 0.85 : 1,
                       })}
                     >
@@ -395,8 +384,8 @@ const SummaryPill: React.FC<{ label: string; value: string; color: string; bg: s
   color,
   bg,
 }) => (
-  <View style={{ flex: 1, backgroundColor: bg, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 12 }}>
-    <Text style={{ color, fontSize: 9, fontWeight: '700', letterSpacing: 0.5 }}>{label.toUpperCase()}</Text>
+  <View style={{ flex: 1, backgroundColor: bg, paddingVertical: 10, paddingHorizontal: 10, borderRadius: radius.sm }}>
+    <Text style={{ color, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 }}>{label.toUpperCase()}</Text>
     <Text style={{ color, fontSize: 15, fontWeight: '800', marginTop: 2 }} numberOfLines={1}>
       {value}
     </Text>
@@ -425,13 +414,13 @@ const KardexRowView: React.FC<{ row: KardexRow; isFirst: boolean }> = ({ row, is
         style={{
           width: 38,
           height: 38,
-          borderRadius: 10,
+          borderRadius: radius.sm,
           backgroundColor: palette.dark.soft,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Text style={{ fontSize: 17 }}>{meta.emoji}</Text>
+        <meta.icon color={palette.dark.textDim} size={18} />
       </View>
       <View style={{ flex: 1 }}>
         <Text
@@ -443,7 +432,7 @@ const KardexRowView: React.FC<{ row: KardexRow; isFirst: boolean }> = ({ row, is
         <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 1 }} numberOfLines={1}>
           {meta.label} · {row.warehouse_name}
         </Text>
-        <Text style={{ color: palette.dark.textMuted, fontSize: 10, marginTop: 1 }} numberOfLines={1}>
+        <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 1 }} numberOfLines={1}>
           {fmtTime(row.created_at)} · {row.notes}
         </Text>
       </View>
@@ -452,11 +441,11 @@ const KardexRowView: React.FC<{ row: KardexRow; isFirst: boolean }> = ({ row, is
           {isIn ? '+' : ''}
           {fmtQty(row.quantity)} {unit}
         </Text>
-        <Text style={{ color: palette.dark.textMuted, fontSize: 10, marginTop: 1 }}>
+        <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 1 }}>
           saldo {fmtQty(row.balance)}
         </Text>
         {Number(row.line_value) ? (
-          <Text style={{ color: palette.dark.textDim, fontSize: 10, marginTop: 1 }}>
+          <Text style={{ color: palette.dark.textDim, fontSize: 11, marginTop: 1 }}>
             {money(Math.abs(Number(row.line_value)))}
           </Text>
         ) : null}

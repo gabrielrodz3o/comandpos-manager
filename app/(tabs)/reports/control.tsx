@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, BackButton } from '@components/ui';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { palette } from '@theme/colors';
@@ -16,6 +16,8 @@ import {
   useAuditTrail,
 } from '@hooks/useAdmin';
 import { useEffectiveLocationId } from '@hooks/useEffectiveLocationId';
+
+import { radius } from '@theme/spacing';
 
 const money = (n: unknown) => fmtCurrency(n, 'DOP', 2);
 
@@ -68,20 +70,7 @@ export default function ControlScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Control / Auditoría
@@ -115,7 +104,7 @@ export default function ControlScreen() {
                     borderWidth: 1,
                     borderColor: isActive ? palette.dark.text : palette.dark.border,
                     paddingVertical: 9,
-                    borderRadius: 10,
+                    borderRadius: radius.sm,
                     alignItems: 'center',
                     opacity: pressed ? 0.85 : 1,
                   })}
@@ -142,7 +131,7 @@ export default function ControlScreen() {
                     borderColor: isActive ? palette.dark.primary : palette.dark.border,
                     paddingVertical: 7,
                     paddingHorizontal: 14,
-                    borderRadius: 999,
+                    borderRadius: radius.full,
                     opacity: pressed ? 0.85 : 1,
                   })}
                 >
@@ -182,8 +171,8 @@ export default function ControlScreen() {
 const SummaryStrip: React.FC<{ stats: { label: string; value: string; danger?: boolean }[] }> = ({ stats }) => (
   <View style={{ flexDirection: 'row', gap: 8 }}>
     {stats.map((s) => (
-      <View key={s.label} style={{ flex: 1, backgroundColor: palette.dark.soft, borderRadius: 12, padding: 10 }}>
-        <Text style={{ color: palette.dark.textMuted, fontSize: 9, fontWeight: '700', letterSpacing: 0.3 }} numberOfLines={1}>
+      <View key={s.label} style={{ flex: 1, backgroundColor: palette.dark.soft, borderRadius: radius.sm, padding: 10 }}>
+        <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.3 }} numberOfLines={1}>
           {s.label.toUpperCase()}
         </Text>
         <Text style={{ color: s.danger ? palette.dark.danger : palette.dark.text, fontSize: 15, fontWeight: '800', marginTop: 3 }} numberOfLines={1}>
@@ -235,7 +224,7 @@ const EventRow: React.FC<{
         </Text>
       ) : null}
       {meta ? (
-        <Text style={{ color: palette.dark.textMuted, fontSize: 10, marginTop: 1 }} numberOfLines={1}>
+        <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 1 }} numberOfLines={1}>
           {meta}
         </Text>
       ) : null}

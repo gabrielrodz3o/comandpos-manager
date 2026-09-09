@@ -8,7 +8,7 @@ import { useFiltersStore } from '@store/useFiltersStore';
 import { buName } from '@utils/format';
 import { KpiCard } from '@components/dashboard/KpiCard';
 import { SectionCard } from '@components/dashboard/SectionCard';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconBarChart, IconInvoice, IconMoney, IconSparkles, IconTrend } from '@components/ui';
 import { palette } from '@theme/colors';
 import { fmtCurrency, fmtPct, fmtInt } from '@utils/format';
 import { usePlKpis, usePlTrends } from '@hooks/useProfitLoss';
@@ -180,13 +180,13 @@ export default function ProfitLossScreen() {
                 <KpiCard
                   label="Ventas Netas"
                   value={fmtCurrency(k.ventas_netas)}
-                  emoji="💰"
+                  icon={IconMoney}
                   hint={`${fmtInt(k.num_facturas)} facturas`}
                 />
                 <KpiCard
                   label="Ganancia Bruta"
                   value={fmtCurrency(k.ganancia_bruta)}
-                  emoji="📈"
+                  icon={IconTrend}
                   hint={`${fmtPct((n(k.ganancia_bruta) / Math.max(1, n(k.ventas_netas))) * 100)} margen`}
                 />
               </View>
@@ -194,19 +194,19 @@ export default function ProfitLossScreen() {
                 <KpiCard
                   label="Gastos Op."
                   value={fmtCurrency(n(k.total_gastos) + n(k.total_nomina))}
-                  emoji="🧾"
+                  icon={IconInvoice}
                   hint={`Nómina ${fmtCurrency(k.total_nomina)}`}
                 />
                 <KpiCard
                   label="EBITDA"
                   value={fmtCurrency(ebitda)}
-                  emoji="💎"
+                  icon={IconSparkles}
                   hint={`${fmtPct((ebitda / Math.max(1, n(k.ventas_netas))) * 100)} margen`}
                 />
               </View>
 
               {/* P&L Detalle */}
-              <SectionCard title="Estado de Resultados" subtitle="Desglose línea por línea" emoji="📊">
+              <SectionCard title="Estado de Resultados" subtitle="Desglose línea por línea" icon={IconBarChart}>
                 <Row label="Ventas Brutas" value={fmtCurrency(k.ventas_brutas)} />
                 <Row label="(–) Descuentos" value={`(${fmtCurrency(k.descuentos)})`} sub negative />
                 <Row label="(+) Envíos" value={fmtCurrency(k.ingresos_envio)} sub positive />
@@ -241,14 +241,14 @@ export default function ProfitLossScreen() {
               </SectionCard>
 
               {/* Ingresos extras */}
-              <SectionCard title="Composición de ingresos" emoji="💰">
+              <SectionCard title="Composición de ingresos" icon={IconMoney}>
                 <Row label="Propinas" value={fmtCurrency(k.propinas)} sub />
                 <Row label="ITBIS Cobrado" value={fmtCurrency(k.itbis_cobrado)} sub />
                 <Row label="Compras del período" value={fmtCurrency(k.total_compras)} sub />
               </SectionCard>
 
               {trendsQ.data?.tendencia_diaria?.length ? (
-                <SectionCard title="Tendencia diaria" subtitle={`${trendsQ.data.tendencia_diaria.length} días`} emoji="📈">
+                <SectionCard title="Tendencia diaria" subtitle={`${trendsQ.data.tendencia_diaria.length} días`} icon={IconTrend}>
                   <View style={{ gap: 8 }}>
                     {trendsQ.data.tendencia_diaria.slice(-7).map((d, idx) => (
                       <View

@@ -4,12 +4,18 @@ import * as Haptics from 'expo-haptics';
 import { useFiltersStore } from '@store/useFiltersStore';
 import { datePresets } from '@utils/dates';
 import { palette } from '@theme/colors';
+import { IconCalendar } from '@components/ui/icons';
+
+import { radius } from '@theme/spacing';
 
 interface PresetChipsProps {
   onChange?: () => void;
+  /** Si se pasa, agrega al final un chip de calendario para el rango personalizado. */
+  onCustomPress?: () => void;
+  customActive?: boolean;
 }
 
-export const PresetChips: React.FC<PresetChipsProps> = ({ onChange }) => {
+export const PresetChips: React.FC<PresetChipsProps> = ({ onChange, onCustomPress, customActive }) => {
   const active = useFiltersStore((s) => s.activePresetDays);
   const apply = useFiltersStore((s) => s.applyPreset);
 
@@ -38,7 +44,7 @@ export const PresetChips: React.FC<PresetChipsProps> = ({ onChange }) => {
               borderColor: isActive ? palette.dark.text : palette.dark.border,
               paddingVertical: 8,
               paddingHorizontal: 16,
-              borderRadius: 999,
+              borderRadius: radius.full,
               opacity: pressed ? 0.85 : 1,
             })}
           >
@@ -55,6 +61,34 @@ export const PresetChips: React.FC<PresetChipsProps> = ({ onChange }) => {
           </Pressable>
         );
       })}
+      {onCustomPress ? (
+        <Pressable
+          onPress={() => {
+            Haptics.selectionAsync();
+            onCustomPress();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Rango personalizado"
+          accessibilityState={{ selected: !!customActive }}
+          style={({ pressed }) => ({
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            backgroundColor: customActive ? palette.dark.text : palette.dark.surface,
+            borderWidth: 1,
+            borderColor: customActive ? palette.dark.text : palette.dark.border,
+            paddingVertical: 8,
+            paddingHorizontal: 14,
+            borderRadius: radius.full,
+            opacity: pressed ? 0.85 : 1,
+          })}
+        >
+          <IconCalendar color={customActive ? '#FFFFFF' : palette.dark.text} size={15} strokeWidth={2} />
+          <Text style={{ color: customActive ? '#FFFFFF' : palette.dark.text, fontSize: 13, fontWeight: '600' }}>
+            Rango
+          </Text>
+        </Pressable>
+      ) : null}
     </ScrollView>
   );
 };

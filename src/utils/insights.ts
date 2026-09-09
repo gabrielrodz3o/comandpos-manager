@@ -4,12 +4,27 @@ import { forecast, detectAnomalies } from './forecasting';
 
 export type InsightSeverity = 'positive' | 'warning' | 'critical' | 'info';
 
+export type InsightIcon =
+  | 'alert'
+  | 'warning'
+  | 'celebrate'
+  | 'money'
+  | 'trend-up'
+  | 'trend-down'
+  | 'target'
+  | 'search'
+  | 'calendar'
+  | 'receipt'
+  | 'clock'
+  | 'star'
+  | 'check';
+
 export interface Insight {
   id: string;
   severity: InsightSeverity;
   title: string;
   description: string;
-  emoji: string;
+  icon: InsightIcon;
 }
 
 /**
@@ -33,7 +48,7 @@ export const generateInsights = (
       out.push({
         id: 'negative-margin',
         severity: 'critical',
-        emoji: '🔴',
+        icon: 'alert',
         title: 'Margen bruto negativo',
         description: `Hoy se vendió por debajo del costo (pérdida bruta de ${fmtCurrency(Math.abs(s.utilidad_bruta))}). Revisa precios o costos de recetas.`,
       });
@@ -41,7 +56,7 @@ export const generateInsights = (
       out.push({
         id: 'low-gross-margin',
         severity: 'warning',
-        emoji: '⚠️',
+        icon: 'warning',
         title: 'Margen bruto bajo hoy',
         description: `Solo ${fmtPct(s.margen_bruto_pct)} de margen bruto. En restaurante suele ser 60-70%. Revisa costos de recetas o descuentos.`,
       });
@@ -52,7 +67,7 @@ export const generateInsights = (
       out.push({
         id: 'negative-margin',
         severity: 'critical',
-        emoji: '🔴',
+        icon: 'alert',
         title: 'Utilidad neta negativa',
         description: `El período cerró con pérdida de ${fmtCurrency(Math.abs(s.utilidad_neta))}. Revisa costos operativos y gastos.`,
       });
@@ -60,7 +75,7 @@ export const generateInsights = (
       out.push({
         id: 'high-margin',
         severity: 'positive',
-        emoji: '🎉',
+        icon: 'celebrate',
         title: 'Margen neto excelente',
         description: `${fmtPct(s.margen_neto_pct)} de margen neto está muy por encima del promedio del sector (~10-15%).`,
       });
@@ -68,7 +83,7 @@ export const generateInsights = (
       out.push({
         id: 'low-margin',
         severity: 'warning',
-        emoji: '⚠️',
+        icon: 'warning',
         title: 'Margen neto bajo',
         description: `Solo ${fmtPct(s.margen_neto_pct)} de margen. Sector recomienda 10-15%. Revisa precios o costos.`,
       });
@@ -82,7 +97,7 @@ export const generateInsights = (
       out.push({
         id: 'high-expenses',
         severity: 'warning',
-        emoji: '💸',
+        icon: 'money',
         title: 'Gastos operativos altos',
         description: `Los gastos representan ${fmtPct(gastosPct)} de las ventas. Sector saludable: <35%.`,
       });
@@ -97,7 +112,7 @@ export const generateInsights = (
       out.push({
         id: 'sales-up',
         severity: 'positive',
-        emoji: '📈',
+        icon: 'trend-up',
         title: 'Ventas en crecimiento',
         description: `Proyección sugiere +${fmtPct(f.changePct)} el próximo período. Aprovecha el momento.`,
       });
@@ -105,7 +120,7 @@ export const generateInsights = (
       out.push({
         id: 'sales-down',
         severity: 'critical',
-        emoji: '📉',
+        icon: 'trend-down',
         title: 'Ventas en descenso',
         description: `Proyección sugiere ${fmtPct(f.changePct)} el próximo período. Acción recomendada.`,
       });
@@ -117,7 +132,7 @@ export const generateInsights = (
     out.push({
       id: 'high-dso',
       severity: 'warning',
-      emoji: '⏰',
+      icon: 'clock',
       title: 'Cobranza lenta',
       description: `Tiempo promedio de cobro: ${Math.round(s.dso)} días. Considera políticas de cobranza más agresivas.`,
     });
@@ -133,7 +148,7 @@ export const generateInsights = (
       out.push({
         id: 'customer-concentration',
         severity: 'warning',
-        emoji: '🎯',
+        icon: 'target',
         title: 'Concentración de clientes alta',
         description: `Tus 3 mejores clientes representan ${fmtPct(concentration)} de las ventas. Diversifica para reducir riesgo.`,
       });
@@ -153,7 +168,7 @@ export const generateInsights = (
       out.push({
         id: 'cash-anomaly',
         severity: 'info',
-        emoji: '🔍',
+        icon: 'search',
         title: 'Anomalía detectada en flujo',
         description: `Se detectó un valor inusual (${fmtCurrency(lastAnomaly.value)}). Revisa esa fecha por si hay error de registro.`,
       });
@@ -167,7 +182,7 @@ export const generateInsights = (
       out.push({
         id: 'sales-vs-prev-up',
         severity: 'positive',
-        emoji: '🚀',
+        icon: 'trend-up',
         title: `Ventas +${fmtPct(chg)} vs período anterior`,
         description: `Vas creciendo. Qué hacer: identifica qué cambió (producto, promo, día) y dóblalo.`,
       });
@@ -175,7 +190,7 @@ export const generateInsights = (
       out.push({
         id: 'sales-vs-prev-down',
         severity: 'warning',
-        emoji: '🔻',
+        icon: 'trend-down',
         title: `Ventas ${fmtPct(chg)} vs período anterior`,
         description: `Cayeron respecto al período pasado. Qué hacer: revisa días/horas flojas y reactiva clientes inactivos con una promo puntual.`,
       });
@@ -201,7 +216,7 @@ export const generateInsights = (
       out.push({
         id: 'weak-day',
         severity: 'info',
-        emoji: '📅',
+        icon: 'calendar',
         title: `Tu día más flojo es el ${DAYS[weakest]}`,
         description: `Qué hacer: lanza una promo o happy hour los ${DAYS[weakest]} para nivelar la semana, y refuerza personal los ${DAYS[strongest]} (tu día pico).`,
       });
@@ -216,7 +231,7 @@ export const generateInsights = (
     out.push({
       id: 'star-product',
       severity: 'positive',
-      emoji: '⭐',
+      icon: 'star',
       title: `Producto estrella: ${name}`,
       description: `Genera ${fmtCurrency(Number(star.profit))} de utilidad${margin > 0 ? ` (${fmtPct(margin)} margen)` : ''}. Qué hacer: destácalo en el menú y capacita al equipo para sugerirlo.`,
     });
@@ -231,7 +246,7 @@ export const generateInsights = (
       out.push({
         id: 'expense-concentration',
         severity: 'warning',
-        emoji: '🧾',
+        icon: 'receipt',
         title: `"${catName}" concentra ${fmtPct(pct)} de tus gastos`,
         description: `Qué hacer: renegocia con ese proveedor o busca alternativas. Un ahorro del 5% aquí cae directo a tu utilidad.`,
       });
@@ -243,7 +258,7 @@ export const generateInsights = (
     out.push({
       id: 'all-good',
       severity: 'positive',
-      emoji: '✅',
+      icon: 'check',
       title: 'Todo en orden',
       description: 'Los indicadores principales se ven saludables. Continúa monitoreando regularmente.',
     });

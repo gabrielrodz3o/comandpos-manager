@@ -1,7 +1,29 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { palette } from '@theme/colors';
-import type { Insight, InsightSeverity } from '@utils/insights';
+import type { Insight, InsightSeverity, InsightIcon } from '@utils/insights';
+import {
+  IconAlertCircle, IconAlertTriangle, IconSparkles, IconMoney, IconTrend, IconTrendDown, IconTarget,
+  IconSearch, IconCalendar, IconInvoice, IconClock, IconStar, IconCheckCircle, type IconComponent,
+} from '@components/ui';
+
+import { radius } from '@theme/spacing';
+
+const ICONS: Record<InsightIcon, IconComponent> = {
+  alert: IconAlertCircle,
+  warning: IconAlertTriangle,
+  celebrate: IconSparkles,
+  money: IconMoney,
+  'trend-up': IconTrend,
+  'trend-down': IconTrendDown,
+  target: IconTarget,
+  search: IconSearch,
+  calendar: IconCalendar,
+  receipt: IconInvoice,
+  clock: IconClock,
+  star: IconStar,
+  check: IconCheckCircle,
+};
 
 interface Props {
   insights: Insight[];
@@ -31,13 +53,15 @@ export const InsightsPanel: React.FC<Props> = ({ insights }) => {
               backgroundColor: c.bg,
               borderWidth: 1,
               borderColor: c.border,
-              borderRadius: 14,
+              borderRadius: radius.md,
               padding: 14,
               flexDirection: 'row',
               gap: 12,
             }}
           >
-            <Text style={{ fontSize: 22 }}>{i.emoji}</Text>
+            <View style={{ width: 30, height: 30, borderRadius: radius.sm, backgroundColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
+              {React.createElement(ICONS[i.icon], { color: c.title, size: 17, strokeWidth: 2 })}
+            </View>
             <View style={{ flex: 1 }}>
               <Text
                 style={{

@@ -3,6 +3,8 @@ import { View, Text, ScrollView } from 'react-native';
 import { palette } from '@theme/colors';
 import { fmtCompact, fmtCurrency } from '@utils/format';
 
+import { radius } from '@theme/spacing';
+
 interface HeatmapCellRaw {
   // Formato real del backend
   day_of_week?: number;
@@ -94,7 +96,7 @@ export const HeatmapGrid: React.FC<Props> = ({ data }) => {
   return (
     <View>
       {/* Pista de scroll */}
-      <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '600', textAlign: 'right', marginBottom: 8 }}>
+      <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '600', textAlign: 'right', marginBottom: 8 }}>
         Desliza para ver todas las horas →
       </Text>
 
@@ -130,7 +132,7 @@ export const HeatmapGrid: React.FC<Props> = ({ data }) => {
                     width: CELL,
                     marginHorizontal: COL_GAP,
                     color: palette.dark.textMuted,
-                    fontSize: 9,
+                    fontSize: 11,
                     fontWeight: '600',
                     textAlign: 'center',
                   }}
@@ -154,13 +156,13 @@ export const HeatmapGrid: React.FC<Props> = ({ data }) => {
                         height: CELL,
                         marginHorizontal: COL_GAP,
                         backgroundColor: cellColor(intensity),
-                        borderRadius: 6,
+                        borderRadius: radius.xs,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
                       {v > 0 ? (
-                        <Text style={{ color: cellTextColor(intensity), fontSize: 10, fontWeight: '700' }}>
+                        <Text style={{ color: cellTextColor(intensity), fontSize: 11, fontWeight: '700' }}>
                           {fmtCompact(v)}
                         </Text>
                       ) : null}
@@ -175,7 +177,7 @@ export const HeatmapGrid: React.FC<Props> = ({ data }) => {
 
       {/* Leyenda */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
-        <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>menos</Text>
+        <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>menos</Text>
         {[0.15, 0.35, 0.55, 0.75, 0.95].map((i) => (
           <View
             key={`leg-${i}`}
@@ -187,8 +189,8 @@ export const HeatmapGrid: React.FC<Props> = ({ data }) => {
             }}
           />
         ))}
-        <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>más</Text>
-        <Text style={{ color: palette.dark.textMuted, fontSize: 10, marginLeft: 8 }}>
+        <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>más</Text>
+        <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginLeft: 8 }}>
           pico: {fmtCurrency(max)}
         </Text>
       </View>

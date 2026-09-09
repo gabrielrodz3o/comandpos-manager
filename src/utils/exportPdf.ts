@@ -1,6 +1,7 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { logger } from './logger';
+import { palette } from '@theme/colors';
 
 export interface PdfSection {
   title: string;
@@ -74,7 +75,7 @@ const buildHtml = (payload: PdfPayload): string => `<!DOCTYPE html>
       padding-top: 16px;
       border-top: 1px solid #ECECEE;
       text-align: center;
-      color: #9B9BA3;
+      color: #71717A;
       font-size: 10px;
     }
   </style>

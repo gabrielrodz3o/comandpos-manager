@@ -2,12 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, RefreshControl, Pressable, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconChevronRight, IconSearch, BackButton } from '@components/ui';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { palette } from '@theme/colors';
 import { fmtInt } from '@utils/format';
 import { useEmployees } from '@hooks/useOperations';
 import type { EmployeeBasic } from '@/types/operations';
+
+import { radius } from '@theme/spacing';
 
 const initials = (name: string): string =>
   (name || '?')
@@ -62,20 +64,7 @@ export default function EmployeesScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Empleados
@@ -98,14 +87,14 @@ export default function EmployeesScreen() {
               flexDirection: 'row',
               alignItems: 'center',
               backgroundColor: palette.dark.surface,
-              borderRadius: 12,
+              borderRadius: radius.sm,
               borderWidth: 1,
               borderColor: palette.dark.border,
               paddingHorizontal: 14,
               height: 44,
             }}
           >
-            <Text style={{ fontSize: 14, marginRight: 8 }}>🔍</Text>
+            <View style={{ marginRight: 8 }}><IconSearch color={palette.dark.textMuted} size={16} /></View>
             <TextInput
               value={search}
               onChangeText={setSearch}
@@ -194,7 +183,7 @@ export default function EmployeesScreen() {
                           {e.job_title_name ? ` · ${e.job_title_name}` : ''}
                         </Text>
                       </View>
-                      <Text style={{ color: palette.dark.textMuted, fontSize: 18 }}>›</Text>
+                      <IconChevronRight color={palette.dark.textMuted} size={16} />
                     </Pressable>
                   ))}
                 </Card>

@@ -2,13 +2,15 @@ import React from 'react';
 import { View, Text, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, BackButton } from '@components/ui';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { palette } from '@theme/colors';
 import { fmtCurrency, fmtInt } from '@utils/format';
 import { useAccountsPayable } from '@hooks/useAdmin';
 import type { PayableSupplier, PayableAgingBucket } from '@/types/admin';
+
+import { radius } from '@theme/spacing';
 
 const money = (n: unknown) => fmtCurrency(n, 'DOP', 2);
 
@@ -44,20 +46,7 @@ export default function PayablesScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Cuentas por Pagar
@@ -90,7 +79,7 @@ export default function PayablesScreen() {
             <>
               {/* Total */}
               <Card variant="default">
-                <Text style={{ color: palette.dark.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 1 }}>
+                <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 1 }}>
                   TOTAL POR PAGAR
                 </Text>
                 <Text style={{ color: palette.dark.text, fontSize: 26, fontWeight: '800', letterSpacing: -0.8, marginTop: 2 }}>
@@ -136,7 +125,7 @@ export default function PayablesScreen() {
               ) : (
                 <Card>
                   <Text style={{ color: palette.dark.textMuted, fontSize: 12, textAlign: 'center' }}>
-                    Sin cuentas por pagar pendientes. 🎉
+                    Sin cuentas por pagar pendientes.
                   </Text>
                 </Card>
               )}
@@ -149,8 +138,8 @@ export default function PayablesScreen() {
 }
 
 const MiniStat: React.FC<{ label: string; value: string; danger?: boolean }> = ({ label, value, danger }) => (
-  <View style={{ flex: 1, backgroundColor: palette.dark.soft, borderRadius: 10, padding: 10 }}>
-    <Text style={{ color: palette.dark.textMuted, fontSize: 9, fontWeight: '700', letterSpacing: 0.3 }}>
+  <View style={{ flex: 1, backgroundColor: palette.dark.soft, borderRadius: radius.sm, padding: 10 }}>
+    <Text style={{ color: palette.dark.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.3 }}>
       {label.toUpperCase()}
     </Text>
     <Text style={{ color: danger ? palette.dark.danger : palette.dark.text, fontSize: 16, fontWeight: '800', marginTop: 3 }}>

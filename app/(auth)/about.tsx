@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, Linking, Image } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
-import { Card } from '@components/ui';
+import { Card, IconChevronRight, IconGrid, BackButton } from '@components/ui';
 import { palette, shadow } from '@theme/colors';
 
 const VERSION = Constants.expoConfig?.version ?? '0.1.0';
@@ -34,7 +34,7 @@ const Row: React.FC<RowProps> = ({ label, value, onPress, isLast }) => (
         {value ? (
           <Text style={{ color: palette.dark.text, fontSize: 13, fontWeight: '600' }}>{value}</Text>
         ) : null}
-        {onPress ? <Text style={{ color: palette.dark.textMuted, fontSize: 18 }}>›</Text> : null}
+        {onPress ? <IconChevronRight color={palette.dark.textMuted} size={16} /> : null}
       </View>
     </View>
   </Pressable>
@@ -55,20 +55,7 @@ export default function AboutScreen() {
           gap: 12,
         }}
       >
-        <Pressable
-          onPress={() => router.back()}
-          style={({ pressed }) => ({
-            width: 38,
-            height: 38,
-            borderRadius: 12,
-            backgroundColor: palette.dark.soft,
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-        </Pressable>
+        <BackButton onPress={() => router.back()} />
         <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
           Acerca de
         </Text>
@@ -99,7 +86,7 @@ export default function AboutScreen() {
               ...shadow.lg,
             }}
           >
-            <Text style={{ fontSize: 38 }}>📊</Text>
+            <IconGrid color={palette.dark.primary} size={36} strokeWidth={1.6} />
           </View>
           <Text style={{ color: palette.dark.text, fontSize: 24, fontWeight: '800', letterSpacing: -0.7 }}>
             ComandPOS

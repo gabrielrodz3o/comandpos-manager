@@ -5,6 +5,8 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { palette } from '@theme/colors';
 import { useSecurityStore } from '@store/useSecurityStore';
 
+import { radius } from '@theme/spacing';
+
 const LockIcon: React.FC<{ size?: number; color?: string }> = ({ size = 34, color = palette.dark.primary }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Rect x="4" y="10.5" width="16" height="10" rx="2.5" stroke={color} strokeWidth={1.8} />
@@ -103,7 +105,7 @@ export const AppLockGate: React.FC = () => {
           backgroundColor: palette.dark.primary,
           paddingVertical: 14,
           paddingHorizontal: 36,
-          borderRadius: 16,
+          borderRadius: radius.lg,
           opacity: pressed || authing ? 0.8 : 1,
         })}
       >

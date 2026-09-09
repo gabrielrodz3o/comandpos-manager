@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { View, Text, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, BackButton } from '@components/ui';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { palette } from '@theme/colors';
 import { fmtInt } from '@utils/format';
 import { useVacations } from '@hooks/useApprovals';
 import type { VacationStatus } from '@/types/approvals';
+
+import { radius } from '@theme/spacing';
 
 const STATUS_STYLE: Record<string, { label: string; color: string; bg: string }> = {
   PENDIENTE: { label: 'Pendiente', color: '#92400E', bg: '#FEF3C7' },
@@ -69,20 +71,7 @@ export default function VacationsListScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Vacaciones
@@ -115,7 +104,7 @@ export default function VacationsListScreen() {
                   borderColor: active ? palette.dark.text : palette.dark.border,
                   paddingVertical: 8,
                   paddingHorizontal: 14,
-                  borderRadius: 999,
+                  borderRadius: radius.full,
                   opacity: pressed ? 0.85 : 1,
                 })}
               >
@@ -148,7 +137,7 @@ export default function VacationsListScreen() {
           ) : vacations.length === 0 ? (
             <Card>
               <Text style={{ color: palette.dark.text, fontSize: 14, fontWeight: '700', textAlign: 'center' }}>
-                {filter === 'PENDIENTE' ? '✅ Sin solicitudes pendientes' : 'Sin solicitudes'}
+                {filter === 'PENDIENTE' ? 'Sin solicitudes pendientes' : 'Sin solicitudes'}
               </Text>
               <Text style={{ color: palette.dark.textDim, fontSize: 12, textAlign: 'center', marginTop: 4 }}>
                 {filter === 'PENDIENTE'
@@ -195,13 +184,13 @@ export default function VacationsListScreen() {
                               backgroundColor: sty.bg,
                               paddingHorizontal: 7,
                               paddingVertical: 2,
-                              borderRadius: 6,
+                              borderRadius: radius.xs,
                             }}
                           >
                             <Text
                               style={{
                                 color: sty.color,
-                                fontSize: 9,
+                                fontSize: 11,
                                 fontWeight: '800',
                                 letterSpacing: 0.5,
                               }}
@@ -216,7 +205,7 @@ export default function VacationsListScreen() {
                         </Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
                           <Text style={{ color: palette.dark.text, fontSize: 12, fontWeight: '600' }}>
-                            🌴 {fmtDate(v.start_date)} → {fmtDate(v.end_date)}
+                            {fmtDate(v.start_date)} → {fmtDate(v.end_date)}
                           </Text>
                         </View>
                         <Text style={{ color: palette.dark.textDim, fontSize: 11, marginTop: 2 }}>

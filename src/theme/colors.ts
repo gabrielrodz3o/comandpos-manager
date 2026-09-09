@@ -20,10 +20,11 @@ export const palette = {
     // Texto
     text: '#0A0A0B',        // headings — casi negro
     textDim: '#5C5C66',     // body / dimmed
-    textMuted: '#9B9BA3',   // hints / captions
+    textMuted: '#71717A',   // hints / captions — 4.6:1 sobre bg (AA); el #9B9BA3 previo daba 2.6:1
 
     // Marca
     primary: '#10B981',     // emerald-500 — accent principal
+    brandDeep: '#047557',   // verde del ícono de la app y del splash (continuidad ícono → splash → app)
     primaryHi: '#34D399',
     primaryDim: '#D1FAE5',  // fondo tonal suave para chips de marca
 
@@ -46,8 +47,9 @@ export const palette = {
     borderHi: '#E2E2E6',
     text: '#0A0A0B',
     textDim: '#5C5C66',
-    textMuted: '#9B9BA3',
+    textMuted: '#71717A',
     primary: '#10B981',
+    brandDeep: '#047557',
     primaryHi: '#34D399',
     primaryDim: '#D1FAE5',
     success: '#10B981',

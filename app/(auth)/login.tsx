@@ -24,6 +24,8 @@ import { userCanAccessManager, filterActiveLocations } from '@/types/business';
 import { palette, shadow } from '@theme/colors';
 import { logger } from '@utils/logger';
 
+import { radius } from '@theme/spacing';
+
 const BRAND_DEEP = '#075E47';
 const BRAND_MID = '#0E8A63';
 const BRAND = '#10B981';
@@ -308,7 +310,7 @@ export default function LoginScreen() {
                   marginTop: 8,
                   paddingHorizontal: 13,
                   paddingVertical: 4,
-                  borderRadius: 999,
+                  borderRadius: radius.full,
                   backgroundColor: 'rgba(255,255,255,0.16)',
                   borderWidth: 1,
                   borderColor: 'rgba(255,255,255,0.22)',
@@ -441,7 +443,7 @@ export default function LoginScreen() {
             disabled={loading}
             style={({ pressed }) => ({
               height: 56,
-              borderRadius: 16,
+              borderRadius: radius.lg,
               marginTop: 18,
               overflow: 'hidden',
               opacity: loading ? 0.7 : pressed ? 0.92 : 1,

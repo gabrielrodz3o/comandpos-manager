@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconBarChart, IconCard, IconCheckCircle, BackButton } from '@components/ui';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
 import { KpiCard } from '@components/dashboard/KpiCard';
@@ -71,20 +71,7 @@ export default function ReceivablesScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: palette.dark.text, fontSize: 22, fontWeight: '700', letterSpacing: -0.6 }}>
               Cuentas por Cobrar
@@ -132,7 +119,7 @@ export default function ReceivablesScreen() {
                 <KpiCard
                   label="Cobrado"
                   value={fmtCurrency(totalCollected)}
-                  emoji="✅"
+                  icon={<IconCheckCircle color={palette.dark.primary} size={16} />}
                   hint={`${fmtInt(paidInvoices)} facturas`}
                 />
                 <KpiCard
@@ -142,7 +129,7 @@ export default function ReceivablesScreen() {
                       ? Math.round((totalCollected / (totalCollected + totalPending)) * 100)
                       : 0
                   }%`}
-                  emoji="📊"
+                  icon={<IconBarChart color={palette.dark.primary} size={16} />}
                   hint={avgDays ? `${Math.round(avgDays)}d promedio` : 'del período'}
                 />
               </View>
@@ -151,7 +138,7 @@ export default function ReceivablesScreen() {
                 <SectionCard
                   title="Facturas pendientes"
                   subtitle={`${agingList.length} registros`}
-                  emoji="💳"
+                  icon={IconCard}
                 >
                   <View style={{ gap: 10 }}>
                     {agingList.slice(0, 50).map((inv, idx) => {
@@ -203,7 +190,7 @@ export default function ReceivablesScreen() {
                               {fmtCurrency(pending)}
                             </Text>
                             {paid > 0 ? (
-                              <Text style={{ color: palette.dark.textMuted, fontSize: 10 }}>
+                              <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
                                 pagó {fmtCurrency(paid)}
                               </Text>
                             ) : null}

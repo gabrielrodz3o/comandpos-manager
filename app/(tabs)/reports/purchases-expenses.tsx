@@ -4,10 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ReportHeader } from '@components/reports/ReportHeader';
 import { KpiCard } from '@components/dashboard/KpiCard';
 import { SectionCard } from '@components/dashboard/SectionCard';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, IconAlertTriangle, IconBuilding, IconCalendar, IconCart, IconClock, IconInvoice, IconTag } from '@components/ui';
 import { palette, chartPalette } from '@theme/colors';
 import { fmtCurrency, fmtInt, fmtPct } from '@utils/format';
 import { usePurchasesExpenses } from '@hooks/usePurchasesExpenses';
+
+import { radius } from '@theme/spacing';
 
 export default function PurchasesExpensesScreen() {
   const { data, isLoading, isFetching, isRefetching, refetch, error } = usePurchasesExpenses();
@@ -79,13 +81,13 @@ export default function PurchasesExpensesScreen() {
                 <KpiCard
                   label="Compras"
                   value={fmtCurrency(totalPurchases)}
-                  emoji="🛍️"
+                  icon={IconCart}
                   hint={`${fmtInt(summary.purchases_count)} órdenes`}
                 />
                 <KpiCard
                   label="Gastos"
                   value={fmtCurrency(totalExpenses)}
-                  emoji="🧾"
+                  icon={IconInvoice}
                   hint={`${fmtInt(summary.expenses_count)} registros`}
                 />
               </View>
@@ -94,13 +96,13 @@ export default function PurchasesExpensesScreen() {
                   <KpiCard
                     label="Sin clasificar"
                     value={fmtCurrency(unclassifiedTotal)}
-                    emoji="⚠️"
+                    icon={IconAlertTriangle}
                     hint={`${fmtPct(unclassifiedPct)} del total`}
                   />
                   <KpiCard
                     label="Días sin egresos"
                     value={fmtInt(summary.zero_egress_days)}
-                    emoji="📅"
+                    icon={IconCalendar}
                     hint={`de ${fmtInt(summary.total_days)} días`}
                   />
                 </View>
@@ -111,7 +113,7 @@ export default function PurchasesExpensesScreen() {
                 <SectionCard
                   title="Categorías de gastos"
                   subtitle={`${expenses.length} categorías`}
-                  emoji="🏷️"
+                  icon={IconTag}
                 >
                   <View style={{ gap: 12 }}>
                     {expenses.slice(0, 8).map((e, idx) => {
@@ -142,7 +144,7 @@ export default function PurchasesExpensesScreen() {
                                 {e.name || 'Sin clasificar'}
                               </Text>
                               {e.is_unclassified ? (
-                                <Text style={{ color: palette.dark.warning, fontSize: 10, fontWeight: '700' }}>!</Text>
+                                <Text style={{ color: palette.dark.warning, fontSize: 11, fontWeight: '700' }}>!</Text>
                               ) : null}
                             </View>
                             <Text style={{ color: palette.dark.text, fontSize: 13, fontWeight: '700' }}>
@@ -180,7 +182,7 @@ export default function PurchasesExpensesScreen() {
                 <SectionCard
                   title="Top proveedores"
                   subtitle={`${suppliers.length} proveedores`}
-                  emoji="🏢"
+                  icon={IconBuilding}
                 >
                   <View style={{ gap: 12 }}>
                     {suppliers.slice(0, 8).map((s, idx) => (
@@ -192,7 +194,7 @@ export default function PurchasesExpensesScreen() {
                           style={{
                             width: 30,
                             height: 30,
-                            borderRadius: 9,
+                            borderRadius: radius.sm,
                             backgroundColor: palette.dark.soft,
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -224,7 +226,7 @@ export default function PurchasesExpensesScreen() {
 
               {/* Recientes */}
               {recent.length > 0 ? (
-                <SectionCard title="Recientes" subtitle="Últimas facturas" emoji="🕐">
+                <SectionCard title="Recientes" subtitle="Últimas facturas" icon={IconClock}>
                   <View style={{ gap: 10 }}>
                     {recent.slice(0, 6).map((r, idx) => (
                       <View

@@ -3,13 +3,15 @@ import { View, Text, ScrollView, Pressable, RefreshControl, Image } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Card, LoadingState } from '@components/ui';
+import { Card, LoadingState, IconBriefcase, IconCalendar, IconMoney, IconPin, BackButton } from '@components/ui';
 import { SectionCard } from '@components/dashboard/SectionCard';
 import { KpiCard } from '@components/dashboard/KpiCard';
 import { palette, shadow } from '@theme/colors';
 import { fmtCurrency } from '@utils/format';
 import { useEmployees } from '@hooks/useOperations';
 import type { EmployeeBasic } from '@/types/operations';
+
+import { radius } from '@theme/spacing';
 
 const initials = (name: string): string =>
   (name || '?')
@@ -108,20 +110,7 @@ export default function EmployeeDetailScreen() {
             gap: 12,
           }}
         >
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: palette.dark.soft,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '600' }}>‹</Text>
-          </Pressable>
+          <BackButton onPress={() => router.back()} />
           <View style={{ flex: 1 }}>
             <Text
               style={{
@@ -217,7 +206,7 @@ const HeroCard: React.FC<{ data: EmployeeBasic }> = ({ data }) => {
           <Text
             style={{
               color: 'rgba(255,255,255,0.7)',
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: '700',
               letterSpacing: 1,
             }}
@@ -250,13 +239,13 @@ const HeroCard: React.FC<{ data: EmployeeBasic }> = ({ data }) => {
             backgroundColor: isActive ? 'rgba(34,197,94,0.18)' : 'rgba(239,68,68,0.18)',
             paddingHorizontal: 10,
             paddingVertical: 4,
-            borderRadius: 999,
+            borderRadius: radius.full,
           }}
         >
           <Text
             style={{
               color: isActive ? '#34D399' : '#FCA5A5',
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: '800',
               letterSpacing: 0.5,
             }}
@@ -270,10 +259,10 @@ const HeroCard: React.FC<{ data: EmployeeBasic }> = ({ data }) => {
               backgroundColor: 'rgba(255,255,255,0.12)',
               paddingHorizontal: 10,
               paddingVertical: 4,
-              borderRadius: 999,
+              borderRadius: radius.full,
             }}
           >
-            <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '700' }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>
               {data.department_name}
             </Text>
           </View>
@@ -295,7 +284,7 @@ const KpisRow: React.FC<{ data: EmployeeBasic }> = ({ data }) => {
         <KpiCard
           label="Salario"
           value={fmtCurrency(data.monthly_salary)}
-          emoji="💰"
+          icon={IconMoney}
           hint="mensual"
         />
       ) : null}
@@ -303,7 +292,7 @@ const KpisRow: React.FC<{ data: EmployeeBasic }> = ({ data }) => {
         <KpiCard
           label="Antigüedad"
           value={yearsBetween(data.hire_date)}
-          emoji="📅"
+          icon={IconCalendar}
           hint={`desde ${fmtDate(data.hire_date).split(' de ').slice(0, 2).join(' ')}`}
         />
       ) : null}
@@ -312,7 +301,7 @@ const KpisRow: React.FC<{ data: EmployeeBasic }> = ({ data }) => {
 };
 
 const PositionCard: React.FC<{ data: EmployeeBasic }> = ({ data }) => (
-  <SectionCard title="Posición" emoji="💼">
+  <SectionCard title="Posición" icon={IconBriefcase}>
     <KvRow label="Código de empleado" value={data.employee_code ?? '—'} />
     {data.job_title_name ? <KvRow label="Cargo" value={data.job_title_name} /> : null}
     {data.department_name ? <KvRow label="Departamento" value={data.department_name} /> : null}
@@ -327,7 +316,7 @@ const PositionCard: React.FC<{ data: EmployeeBasic }> = ({ data }) => (
 );
 
 const LocationCard: React.FC<{ data: EmployeeBasic }> = ({ data }) => (
-  <SectionCard title="Ubicación" emoji="📍">
+  <SectionCard title="Ubicación" icon={IconPin}>
     {data.business_unit_name ? (
       <KvRow label="Unidad de negocio" value={data.business_unit_name} />
     ) : null}
@@ -342,7 +331,7 @@ const CompensationCard: React.FC<{ data: EmployeeBasic }> = ({ data }) => {
   const hourly = salary > 0 ? salary / (8 * 23) : 0;
 
   return (
-    <SectionCard title="Compensación e historia" emoji="💰">
+    <SectionCard title="Compensación e historia" icon={IconMoney}>
       {salary > 0 ? (
         <>
           <KvRow
@@ -375,7 +364,7 @@ const InfoBanner: React.FC = () => (
       borderColor: '#FDE68A',
       paddingHorizontal: 14,
       paddingVertical: 12,
-      borderRadius: 12,
+      borderRadius: radius.sm,
       marginTop: 4,
     }}
   >

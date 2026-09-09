@@ -6,6 +6,8 @@ import { IconInvoice } from '@components/ui/icons';
 import { exportAndSharePdf, type PdfSection } from '@utils/exportPdf';
 import { exportAndShareCsv } from '@utils/exportCsv';
 
+import { radius } from '@theme/spacing';
+
 interface Props {
   title: string;
   subtitle?: string;
@@ -58,7 +60,7 @@ export const ExportButton: React.FC<Props> = (props) => {
         gap: 6,
         paddingVertical: 7,
         paddingHorizontal: 12,
-        borderRadius: 999,
+        borderRadius: radius.full,
         backgroundColor: pressed ? palette.dark.soft : palette.dark.surface,
         borderWidth: 1,
         borderColor: palette.dark.border,

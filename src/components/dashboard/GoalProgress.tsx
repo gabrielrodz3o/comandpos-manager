@@ -3,6 +3,8 @@ import { View, Text } from 'react-native';
 import { palette } from '@theme/colors';
 import { fmtCurrency, fmtPct } from '@utils/format';
 
+import { radius } from '@theme/spacing';
+
 interface BarProps {
   label: string;
   actual: number;
@@ -35,7 +37,7 @@ const ProgressBar: React.FC<BarProps> = ({ label, actual, target, overIsBad }) =
       <View
         style={{
           height: 10,
-          borderRadius: 999,
+          borderRadius: radius.full,
           backgroundColor: palette.dark.soft,
           overflow: 'hidden',
         }}
@@ -44,7 +46,7 @@ const ProgressBar: React.FC<BarProps> = ({ label, actual, target, overIsBad }) =
           style={{
             height: '100%',
             width: `${clamped}%`,
-            borderRadius: 999,
+            borderRadius: radius.full,
             backgroundColor: color,
           }}
         />
