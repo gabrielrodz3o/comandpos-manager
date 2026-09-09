@@ -63,6 +63,9 @@ export const Button: React.FC<ButtonProps> = ({
         onPress?.();
       }}
       disabled={isDisabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      accessibilityLabel={typeof children === 'string' ? children : undefined}
       style={({ pressed }) => ({
         backgroundColor: bg,
         opacity: isDisabled ? 0.4 : pressed ? 0.88 : 1,

@@ -24,7 +24,8 @@ import { HeatmapGrid } from '@components/dashboard/HeatmapGrid';
 import { LocationComparison } from '@components/dashboard/LocationComparison';
 import { InsightsPanel } from '@components/dashboard/InsightsPanel';
 import { GoalProgress } from '@components/dashboard/GoalProgress';
-import { useGoalsStore, periodKey } from '@store/useGoalsStore';
+import { useGoalsStore, periodKey, goalKey, goalScope } from '@store/useGoalsStore';
+import { filterActiveLocations } from '@/types/business';
 import { MonthlyBarChart } from '@components/charts/MonthlyBarChart';
 import { ExpenseDonut } from '@components/charts/ExpenseDonut';
 import { CashFlowLine } from '@components/charts/CashFlowLine';
@@ -85,7 +86,9 @@ export default function DashboardScreen() {
   const heroMarginLabel = heroIsGross ? 'Margen bruto' : 'Margen neto';
 
   const goalPeriod = periodKey(startDate);
-  const periodGoal = useGoalsStore((s) => s.goals[goalPeriod]);
+  // Meta del ámbito visible: sucursal seleccionada o consolidado.
+  const goalScopeKey = goalScope(selectedLocationId, filterActiveLocations(bu?.locations ?? []).length);
+  const periodGoal = useGoalsStore((s) => s.goals[goalKey(goalScopeKey, goalPeriod)]);
 
   const onRefresh = useCallback(() => {
     refetch();

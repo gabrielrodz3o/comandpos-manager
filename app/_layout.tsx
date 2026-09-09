@@ -1,11 +1,13 @@
 import React, { useEffect } from 'react';
 import { Stack, useRouter } from 'expo-router';
+import { AppState, Platform } from 'react-native';
+import Constants from 'expo-constants';
 import { initSentry } from '@services/sentry';
 import { isExpoGo } from '@services/notifications';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, focusManager } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -20,7 +22,9 @@ const queryClient = new QueryClient({
       retry: 1,
       staleTime: 30_000,
       gcTime: 1000 * 60 * 60 * 24, // 24h en caché
-      refetchOnWindowFocus: false,
+      // Al volver del background se refrescan solo las queries ya obsoletas (staleTime).
+      // En RN esto depende de useReactQueryFocus (abajo): sin AppState, nunca dispara.
+      refetchOnWindowFocus: true,
       refetchOnReconnect: true,
     },
   },
@@ -31,6 +35,21 @@ const persister = createAsyncStoragePersister({
   key: 'comandpos-query-cache',
   throttleTime: 1000,
 });
+
+/**
+ * React Query no sabe cuándo la app vuelve a primer plano en RN (no existe el
+ * evento `focus` de ventana del navegador). Se lo decimos con AppState para que
+ * `refetchOnWindowFocus` y `refetchOnReconnect` funcionen de verdad.
+ */
+function useReactQueryFocus() {
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const sub = AppState.addEventListener('change', (status) => {
+      focusManager.setFocused(status === 'active');
+    });
+    return () => sub.remove();
+  }, []);
+}
 
 function HealthCheckMount() {
   useUserHealthCheck();
@@ -76,6 +95,7 @@ export default function RootLayout() {
   useEffect(() => {
     initSentry();
   }, []);
+  useReactQueryFocus();
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.dark.bg }}>
@@ -85,7 +105,8 @@ export default function RootLayout() {
           persistOptions={{
             persister,
             maxAge: 1000 * 60 * 60 * 24, // 24h
-            buster: 'v1',
+            // Ligado a la versión de la app: un release nuevo no reutiliza caché con shapes viejos.
+            buster: Constants.expoConfig?.version ?? 'v1',
           }}
         >
           <StatusBar style="dark" />

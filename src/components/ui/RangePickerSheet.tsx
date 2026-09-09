@@ -3,11 +3,6 @@ import { View, Text, Modal, Pressable, ScrollView } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import {
   addMonths,
-  startOfMonth,
-  endOfMonth,
-  startOfWeek,
-  endOfWeek,
-  eachDayOfInterval,
   isSameMonth,
   isSameDay,
   isAfter,
@@ -18,7 +13,7 @@ import {
 } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { palette } from '@theme/colors';
-import { isoDate } from '@utils/dates';
+import { isoDate, monthGridWeeks } from '@utils/dates';
 
 export interface RangeSelection {
   start: string; // YYYY-MM-DD
@@ -235,6 +230,9 @@ export const HourRangeSheet: React.FC<HourRangeProps> = ({
                 Haptics.selectionAsync();
                 setOn((v) => !v);
               }}
+              accessibilityRole="switch"
+              accessibilityLabel="Filtrar por hora"
+              accessibilityState={{ checked: on }}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -271,6 +269,8 @@ export const HourRangeSheet: React.FC<HourRangeProps> = ({
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 22 }}>
               <Pressable
                 onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel="Cancelar"
                 style={{
                   flex: 1,
                   height: 50,
@@ -284,6 +284,8 @@ export const HourRangeSheet: React.FC<HourRangeProps> = ({
               </Pressable>
               <Pressable
                 onPress={apply}
+                accessibilityRole="button"
+                accessibilityLabel="Aplicar"
                 style={{
                   flex: 1.4,
                   height: 50,
@@ -324,22 +326,8 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
-  /**
-   * Filas explícitas de 7 días.
-   *
-   * BUG arreglado: la grilla usaba `flexWrap` con `width: '14.285714%'`. El
-   * redondeo de píxeles de RN hace que 7 celdas sumen algo > 100% del ancho,
-   * así que solo entraban 6 por fila: cada día caía bajo el día de semana
-   * equivocado y los domingos desaparecían de su columna.
-   */
-  const weeks = useMemo(() => {
-    const gridStart = startOfWeek(startOfMonth(viewMonth), { weekStartsOn: 1 });
-    const gridEnd = endOfWeek(endOfMonth(viewMonth), { weekStartsOn: 1 });
-    const all = eachDayOfInterval({ start: gridStart, end: gridEnd });
-    const rows: Date[][] = [];
-    for (let i = 0; i < all.length; i += 7) rows.push(all.slice(i, i + 7));
-    return rows;
-  }, [viewMonth]);
+  // Filas explícitas de 7 días (ver monthGridWeeks para el porqué).
+  const weeks = useMemo(() => monthGridWeeks(viewMonth), [viewMonth]);
 
   const startD = selStart ? parseISO(selStart) : null;
   const endD = selEnd ? parseISO(selEnd) : null;
@@ -423,6 +411,8 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
             >
               <Pressable
                 onPress={() => setViewMonth((m) => addMonths(m, -1))}
+                accessibilityRole="button"
+                accessibilityLabel="Mes anterior"
                 style={{ width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.dark.soft }}
               >
                 <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '700' }}>‹</Text>
@@ -432,6 +422,8 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
               </Text>
               <Pressable
                 onPress={() => setViewMonth((m) => addMonths(m, 1))}
+                accessibilityRole="button"
+                accessibilityLabel="Mes siguiente"
                 style={{ width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.dark.soft }}
               >
                 <Text style={{ color: palette.dark.text, fontSize: 18, fontWeight: '700' }}>›</Text>
@@ -464,6 +456,9 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
                         <Pressable
                           onPress={() => !future && handleDay(d)}
                           disabled={future}
+                          accessibilityRole="button"
+                          accessibilityLabel={format(d, "EEEE d 'de' MMMM", { locale: es })}
+                          accessibilityState={{ disabled: future, selected: !!edge }}
                           style={{
                             width: 40,
                             height: 40,
@@ -507,6 +502,9 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
                 Haptics.selectionAsync();
                 setTimeOn((v) => !v);
               }}
+              accessibilityRole="switch"
+              accessibilityLabel="Filtrar por hora"
+              accessibilityState={{ checked: timeOn }}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -549,6 +547,8 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 22 }}>
               <Pressable
                 onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel="Cancelar"
                 style={{
                   flex: 1,
                   height: 50,
@@ -562,6 +562,8 @@ export const RangePickerSheet: React.FC<Props> = ({ visible, initial, onClose, o
               </Pressable>
               <Pressable
                 onPress={apply}
+                accessibilityRole="button"
+                accessibilityLabel="Aplicar"
                 disabled={!canApply}
                 style={{
                   flex: 1.4,

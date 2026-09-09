@@ -2,16 +2,19 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, RefreshControl, Pressable, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Card, LoadingState, InlineFetchingBar } from '@components/ui';
+import { Card, LoadingState, InlineFetchingBar, RangePickerSheet, IconCalendar } from '@components/ui';
+import { format, parseISO } from 'date-fns';
+import { es } from 'date-fns/locale';
 import { ActiveLocationBanner } from '@components/reports/ActiveLocationBanner';
 import { LocationSelector } from '@components/dashboard/LocationSelector';
-import { palette } from '@theme/colors';
+import { palette, tint } from '@theme/colors';
 import { fmtCurrency, fmtInt } from '@utils/format';
 import { isoDate, resolvePreset } from '@utils/dates';
 import { useKardex } from '@hooks/useOperations';
 import type { KardexRow, KardexSourceType } from '@/types/operations';
 
-type RangeKey = 'today' | '7d' | 'month';
+type RangeKey = 'today' | '7d' | 'month' | 'custom';
+type CustomRange = { start: string; end: string };
 type SourceKey = 'all' | KardexSourceType;
 
 const money = (n: unknown) => fmtCurrency(n, 'DOP', 2);
@@ -35,8 +38,11 @@ const fmtTime = (raw?: string): string => {
   }
 };
 
-const resolveRange = (key: RangeKey): { start: string; end: string } => {
-  if (key === 'today') {
+const fmtDay = (iso: string) => format(parseISO(iso), 'd MMM', { locale: es });
+
+const resolveRange = (key: RangeKey, custom: CustomRange | null): { start: string; end: string } => {
+  if (key === 'custom' && custom) return custom;
+  if (key === 'today' || key === 'custom') {
     const t = isoDate(new Date());
     return { start: t, end: t };
   }
@@ -71,16 +77,26 @@ const RANGE_LABEL: Record<RangeKey, string> = {
   today: 'Hoy',
   '7d': '7 días',
   month: 'Mes',
+  custom: 'Personalizado',
 };
 
 export default function KardexScreen() {
   const router = useRouter();
   const [range, setRange] = useState<RangeKey>('today');
+  // Rango libre elegido en el mismo calendario del Dashboard (RangePickerSheet).
+  const [custom, setCustom] = useState<CustomRange | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [source, setSource] = useState<SourceKey>('all');
   const [search, setSearch] = useState('');
   const [limit, setLimit] = useState(50);
 
-  const { start, end } = useMemo(() => resolveRange(range), [range]);
+  const { start, end } = useMemo(() => resolveRange(range, custom), [range, custom]);
+  const rangeLabel =
+    range === 'custom' && custom
+      ? custom.start === custom.end
+        ? fmtDay(custom.start)
+        : `${fmtDay(custom.start)} → ${fmtDay(custom.end)}`
+      : RANGE_LABEL[range];
 
   const { data, isLoading, isFetching, isRefetching, refetch, error, eff } = useKardex({
     start_date: start,
@@ -140,7 +156,7 @@ export default function KardexScreen() {
               Movimientos
             </Text>
             <Text style={{ color: palette.dark.textDim, fontSize: 12, fontWeight: '500' }}>
-              {RANGE_LABEL[range]} · {fmtInt(total)} transacciones
+              {rangeLabel} · {fmtInt(total)} transacciones
             </Text>
           </View>
         </View>
@@ -165,6 +181,8 @@ export default function KardexScreen() {
                     <Pressable
                       key={k}
                       onPress={() => onChangeRange(k)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
                       style={({ pressed }) => ({
                         flex: 1,
                         backgroundColor: active ? palette.dark.text : palette.dark.surface,
@@ -188,6 +206,24 @@ export default function KardexScreen() {
                     </Pressable>
                   );
                 })}
+                <Pressable
+                  onPress={() => setPickerOpen(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Rango personalizado"
+                  accessibilityState={{ selected: range === 'custom' }}
+                  style={({ pressed }) => ({
+                    width: 40,
+                    backgroundColor: range === 'custom' ? palette.dark.text : palette.dark.surface,
+                    borderWidth: 1,
+                    borderColor: range === 'custom' ? palette.dark.text : palette.dark.border,
+                    borderRadius: 10,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    opacity: pressed ? 0.85 : 1,
+                  })}
+                >
+                  <IconCalendar color={range === 'custom' ? '#FFFFFF' : palette.dark.text} size={16} />
+                </Pressable>
               </View>
 
               {/* Búsqueda */}
@@ -259,14 +295,14 @@ export default function KardexScreen() {
                   <SummaryPill
                     label="Entradas"
                     value={fmtQty(summary.total_entradas)}
-                    color="#065F46"
-                    bg="#D1FAE5"
+                    color={tint.green.text}
+                    bg={tint.green.bg}
                   />
                   <SummaryPill
                     label="Salidas"
                     value={fmtQty(summary.total_salidas)}
-                    color="#991B1B"
-                    bg="#FEE2E2"
+                    color={tint.redSoft.text}
+                    bg={tint.redSoft.bg}
                   />
                   <SummaryPill
                     label="Valor neto"
@@ -293,7 +329,7 @@ export default function KardexScreen() {
                     Sin movimientos
                   </Text>
                   <Text style={{ color: palette.dark.textDim, fontSize: 12, textAlign: 'center', marginTop: 4 }}>
-                    No hay transacciones de inventario para {RANGE_LABEL[range].toLowerCase()}
+                    No hay transacciones de inventario para {rangeLabel.toLowerCase()}
                     {source !== 'all' ? ' con este filtro' : ''}.
                   </Text>
                 </Card>
@@ -337,6 +373,18 @@ export default function KardexScreen() {
           )}
         </View>
       </ScrollView>
+
+      <RangePickerSheet
+        visible={pickerOpen}
+        initial={{ start, end, startTime: null, endTime: null }}
+        onClose={() => setPickerOpen(false)}
+        onApply={(sel) => {
+          setCustom({ start: sel.start, end: sel.end });
+          setRange('custom');
+          setLimit(50);
+          setPickerOpen(false);
+        }}
+      />
     </SafeAreaView>
   );
 }

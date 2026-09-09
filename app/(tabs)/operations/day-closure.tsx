@@ -12,9 +12,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Card, LoadingState } from '@components/ui';
-import { palette, shadow } from '@theme/colors';
-import { fmtCurrency, fmtInt } from '@utils/format';
+import { palette, shadow, tint } from '@theme/colors';
+import { fmtCurrency, fmtInt, locName } from '@utils/format';
+import { isoDate } from '@utils/dates';
 import { useTodaySnapshot } from '@hooks/useTodaySnapshot';
+import { useEffectiveLocationId } from '@hooks/useEffectiveLocationId';
+import { useAuthStore } from '@store/useAuthStore';
+import { useBusinessStore } from '@store/useBusinessStore';
+import { useDayClosureStore, type DayClosureRecord } from '@store/useDayClosureStore';
+
+const fmtClock = (iso: string) =>
+  new Date(iso).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' });
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -40,6 +48,16 @@ export default function DayClosureScreen() {
   ]);
 
   const { summary, boxes, isLoading } = useTodaySnapshot();
+  const eff = useEffectiveLocationId();
+  const buId = useBusinessStore((s) => s.activeBusinessUnitId);
+  const user = useAuthStore((s) => s.user);
+  const addClosure = useDayClosureStore((s) => s.addClosure);
+  const closures = useDayClosureStore((s) => s.closures);
+  const today = isoDate(new Date());
+  const existingToday = closures.find(
+    (c) => c.date === today && c.locationId === (eff.locationId ?? null),
+  );
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const openBoxes = boxes.filter((b) => b.is_open).length;
   const closedBoxes = boxes.filter((b) => !b.is_open).length;
 
@@ -54,15 +72,36 @@ export default function DayClosureScreen() {
     );
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     setSubmitting(true);
-    // TODO: backend endpoint para registrar el cierre del día
-    setTimeout(() => {
-      setSubmitting(false);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      setStep(4);
-    }, 1200);
+    // Se persiste en el dispositivo. TODO(backend): POST /api/operations/day-closure
+    // con este mismo registro; al existir, marcar `synced` y reenviar los pendientes.
+    const record: DayClosureRecord = {
+      id: `${today}-${eff.locationId ?? 'all'}-${Date.now()}`,
+      date: today,
+      closedAt: new Date().toISOString(),
+      businessUnitId: buId,
+      locationId: eff.locationId ?? null,
+      locationName: eff.location ? locName(eff.location) : null,
+      userName: user?.use_fullname ?? user?.use_username ?? user?.username ?? null,
+      totals: {
+        sales: summary?.total_sales ?? 0,
+        invoices: summary?.num_facturas ?? 0,
+        avgTicket: summary?.avg_ticket ?? 0,
+        tips: summary?.total_tips ?? 0,
+      },
+      boxesOpen: openBoxes,
+      boxesClosed: closedBoxes,
+      checklist: checklist.map(({ id, label, required, checked }) => ({ id, label, required, checked })),
+      notes: notes.trim(),
+      synced: false,
+    };
+    addClosure(record);
+    setSavedAt(record.closedAt);
+    setSubmitting(false);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setStep(4);
   };
 
   return (
@@ -139,6 +178,18 @@ export default function DayClosureScreen() {
                 <LoadingState label="Cargando resumen del día…" />
               ) : (
                 <>
+                  {existingToday ? (
+                    <Card variant="default" style={{ backgroundColor: tint.yellow.bg, borderColor: tint.yellow.bg }}>
+                      <Text style={{ color: tint.yellow.text, fontSize: 13, fontWeight: '700' }}>
+                        Ya registraste el cierre de hoy
+                      </Text>
+                      <Text style={{ color: tint.yellow.text, fontSize: 12, marginTop: 4, lineHeight: 17 }}>
+                        A las {fmtClock(existingToday.closedAt)}
+                        {existingToday.userName ? ` por ${existingToday.userName}` : ''}. Si continúas, se guardará un
+                        registro adicional.
+                      </Text>
+                    </Card>
+                  ) : null}
                   <Card variant="default">
                     <Text
                       style={{
@@ -176,29 +227,29 @@ export default function DayClosureScreen() {
                       <View
                         style={{
                           flex: 1,
-                          backgroundColor: '#ECFDF5',
+                          backgroundColor: tint.emerald.bg,
                           padding: 12,
                           borderRadius: 12,
                         }}
                       >
-                        <Text style={{ color: '#065F46', fontSize: 10, fontWeight: '700' }}>
+                        <Text style={{ color: tint.emerald.text, fontSize: 10, fontWeight: '700' }}>
                           CERRADAS
                         </Text>
-                        <Text style={{ color: '#065F46', fontSize: 22, fontWeight: '800', marginTop: 4 }}>
+                        <Text style={{ color: tint.emerald.text, fontSize: 22, fontWeight: '800', marginTop: 4 }}>
                           {fmtInt(closedBoxes)}
                         </Text>
                       </View>
                       <View
                         style={{
                           flex: 1,
-                          backgroundColor: openBoxes > 0 ? '#FEF3C7' : palette.dark.soft,
+                          backgroundColor: openBoxes > 0 ? tint.yellow.bg : palette.dark.soft,
                           padding: 12,
                           borderRadius: 12,
                         }}
                       >
                         <Text
                           style={{
-                            color: openBoxes > 0 ? '#92400E' : palette.dark.textMuted,
+                            color: openBoxes > 0 ? tint.yellow.text : palette.dark.textMuted,
                             fontSize: 10,
                             fontWeight: '700',
                           }}
@@ -207,7 +258,7 @@ export default function DayClosureScreen() {
                         </Text>
                         <Text
                           style={{
-                            color: openBoxes > 0 ? '#92400E' : palette.dark.textMuted,
+                            color: openBoxes > 0 ? tint.yellow.text : palette.dark.textMuted,
                             fontSize: 22,
                             fontWeight: '800',
                             marginTop: 4,
@@ -314,6 +365,10 @@ export default function DayClosureScreen() {
                   backgroundColor: palette.dark.bg,
                 }}
               />
+              <Text style={{ color: palette.dark.textMuted, fontSize: 11, marginTop: 10, lineHeight: 16 }}>
+                El cierre se guarda en este dispositivo con fecha, hora, totales, checklist y notas. El envío al
+                servidor quedará activo cuando el backend lo soporte.
+              </Text>
             </Card>
           ) : null}
 
@@ -324,7 +379,7 @@ export default function DayClosureScreen() {
                   width: 100,
                   height: 100,
                   borderRadius: 50,
-                  backgroundColor: '#ECFDF5',
+                  backgroundColor: tint.emerald.bg,
                   alignItems: 'center',
                   justifyContent: 'center',
                   marginBottom: 24,
@@ -344,7 +399,7 @@ export default function DayClosureScreen() {
                   maxWidth: 280,
                 }}
               >
-                Excelente trabajo. Tu cierre se registró correctamente.
+                {`Cierre guardado en este dispositivo${savedAt ? ` a las ${fmtClock(savedAt)}` : ''}. Quedará visible al abrir de nuevo este asistente.`}
               </Text>
               <Pressable
                 onPress={() => router.replace('/(tabs)/today')}

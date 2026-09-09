@@ -82,5 +82,29 @@ export const shadow = {
   hero:   { shadowColor: '#10B981', shadowOpacity: 0.18, shadowOffset: { width: 0, height: 12 }, shadowRadius: 24, elevation: 8 },
 } as const;
 
+/**
+ * Tonos suaves (fondo + icono + texto) para chips, badges e iconos de los hubs.
+ * Centralizados aquí para no repartir hex sueltos por las pantallas y para que
+ * un futuro modo oscuro se resuelva en un solo lugar.
+ */
+export const tint = {
+  emerald:    { bg: '#ECFDF5', fg: '#10B981', text: '#065F46' },
+  green:      { bg: '#D1FAE5', fg: '#059669', text: '#065F46' },
+  blue:       { bg: '#EFF6FF', fg: '#2563EB', text: '#1D4ED8' },
+  blueSoft:   { bg: '#DBEAFE', fg: '#1D4ED8', text: '#1D4ED8' },
+  amber:      { bg: '#FFFBEB', fg: '#D97706', text: '#92400E' },
+  yellow:     { bg: '#FEF3C7', fg: '#D97706', text: '#92400E' },
+  orange:     { bg: '#FFF7ED', fg: '#EA580C', text: '#9A3412' },
+  cyan:       { bg: '#ECFEFF', fg: '#0891B2', text: '#155E75' },
+  sky:        { bg: '#F0F9FF', fg: '#0284C7', text: '#075985' },
+  pink:       { bg: '#FDF2F8', fg: '#DB2777', text: '#9D174D' },
+  red:        { bg: '#FEF2F2', fg: '#DC2626', text: '#991B1B' },
+  redSoft:    { bg: '#FEE2E2', fg: '#DC2626', text: '#991B1B' },
+  violet:     { bg: '#F5F3FF', fg: '#7C3AED', text: '#5B21B6' },
+  violetSoft: { bg: '#EDE9FE', fg: '#7C3AED', text: '#5B21B6' },
+  teal:       { bg: '#F0FDFA', fg: '#0D9488', text: '#115E59' },
+} as const;
+export type TintName = keyof typeof tint;
+
 export type ThemeMode = 'dark' | 'light';
 export type ThemeColors = typeof palette.dark;

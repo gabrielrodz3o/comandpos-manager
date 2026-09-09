@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Switch, Pressable, Alert, Platform } from 'react-native';
+import { View, Text, ScrollView, Switch, Pressable, Alert, Platform, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, Button } from '@components/ui';
 import { palette } from '@theme/colors';
+import { fmtCurrency } from '@utils/format';
 import { registerComandiPush } from '@/services/comandiChat';
 import {
   loadNotifPrefs,
@@ -49,6 +50,93 @@ const Row: React.FC<RowProps> = ({ label, description, value, onChange, disabled
     />
   </View>
 );
+
+const THRESHOLD_HOURS = ['12:00', '15:00', '18:00', '21:00', '23:00'];
+
+const fmtHour12 = (hhmm: string) => {
+  const h = Number(hhmm.split(':')[0]);
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12} ${h >= 12 ? 'PM' : 'AM'}`;
+};
+
+/**
+ * Parámetros del umbral de ventas. El toggle solo decía "avísame"; aquí el dueño
+ * define CUÁNTO (monto mínimo del día) y CUÁNDO (hora de revisión). Se envían al
+ * backend junto con el token (syncPushToken) para que el sender los use.
+ */
+const ThresholdEditor: React.FC<{
+  monto: number | null;
+  hora: string | null;
+  onChange: (monto: number | null, hora: string | null) => void;
+}> = ({ monto, hora, onChange }) => {
+  const [text, setText] = useState(monto != null ? String(monto) : '');
+
+  const commit = () => {
+    const n = Number(text.replace(/[^0-9.]/g, ''));
+    onChange(n > 0 ? n : null, hora);
+  };
+
+  return (
+    <View style={{ paddingVertical: 12, gap: 12, borderBottomWidth: 0.5, borderBottomColor: palette.dark.border }}>
+      <View style={{ gap: 6 }}>
+        <Text style={{ color: palette.dark.textDim, fontSize: 12, fontWeight: '700' }}>Ventas mínimas del día (DOP)</Text>
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          onEndEditing={commit}
+          onBlur={commit}
+          keyboardType="numeric"
+          placeholder="Ej. 50000 — vacío usa tu meta del mes"
+          placeholderTextColor={palette.dark.textMuted}
+          accessibilityLabel="Ventas mínimas del día en pesos"
+          style={{
+            borderWidth: 1,
+            borderColor: palette.dark.border,
+            borderRadius: 12,
+            paddingHorizontal: 14,
+            height: 44,
+            color: palette.dark.text,
+            fontSize: 14,
+            backgroundColor: palette.dark.bg,
+          }}
+        />
+      </View>
+      <View style={{ gap: 6 }}>
+        <Text style={{ color: palette.dark.textDim, fontSize: 12, fontWeight: '700' }}>Revisar a las</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {THRESHOLD_HOURS.map((h) => {
+            const active = hora === h;
+            return (
+              <Pressable
+                key={h}
+                onPress={() => onChange(monto, active ? null : h)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`Revisar a las ${fmtHour12(h)}`}
+                style={({ pressed }) => ({
+                  backgroundColor: active ? palette.dark.text : palette.dark.surface,
+                  borderWidth: 1,
+                  borderColor: active ? palette.dark.text : palette.dark.border,
+                  paddingVertical: 7,
+                  paddingHorizontal: 12,
+                  borderRadius: 999,
+                  opacity: pressed ? 0.85 : 1,
+                })}
+              >
+                <Text style={{ color: active ? '#FFFFFF' : palette.dark.text, fontSize: 12, fontWeight: '700' }}>
+                  {fmtHour12(h)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
+      <Text style={{ color: palette.dark.textMuted, fontSize: 11, lineHeight: 15 }}>
+        {monto != null ? `Aviso si a las ${hora ? fmtHour12(hora) : 'el cierre'} las ventas van por debajo de ${fmtCurrency(monto)}.` : `Sin monto: se usa la meta de ventas del mes${hora ? ` y se revisa a las ${fmtHour12(hora)}` : ''}.`}
+      </Text>
+    </View>
+  );
+};
 
 export default function NotificationsSettingsScreen() {
   const router = useRouter();
@@ -178,6 +266,13 @@ export default function NotificationsSettingsScreen() {
                   value={prefs.ventasUmbral}
                   onChange={(v) => persist({ ...prefs, ventasUmbral: v })}
                 />
+                {prefs.ventasUmbral ? (
+                  <ThresholdEditor
+                    monto={prefs.ventasUmbralMonto}
+                    hora={prefs.ventasUmbralHora}
+                    onChange={(monto, hora) => persist({ ...prefs, ventasUmbralMonto: monto, ventasUmbralHora: hora })}
+                  />
+                ) : null}
                 <Row
                   label="Inactividad"
                   description="Si una sucursal no tiene actividad por más de 2 horas en horario operativo"

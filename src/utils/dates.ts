@@ -1,3 +1,5 @@
+import { eachDayOfInterval, endOfMonth, endOfWeek, startOfMonth, startOfWeek } from 'date-fns';
+
 /**
  * Devuelve YYYY-MM-DD en hora LOCAL (no UTC).
  *
@@ -66,4 +68,19 @@ export const RANGE_LABELS: Record<RangePreset, string> = {
   today: 'Hoy',
   '7d': '7 días',
   month: 'Mes',
+};
+
+/**
+ * Semanas (filas de 7 días, lunes → domingo) que cubren el mes de `month`,
+ * incluyendo los días del mes anterior/siguiente que completan la primera y la
+ * última fila. Devolver filas explícitas evita depender de `flexWrap` con anchos
+ * porcentuales, cuyo redondeo hacía caer los días bajo la columna equivocada.
+ */
+export const monthGridWeeks = (month: Date): Date[][] => {
+  const gridStart = startOfWeek(startOfMonth(month), { weekStartsOn: 1 });
+  const gridEnd = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
+  const all = eachDayOfInterval({ start: gridStart, end: gridEnd });
+  const rows: Date[][] = [];
+  for (let i = 0; i < all.length; i += 7) rows.push(all.slice(i, i + 7));
+  return rows;
 };

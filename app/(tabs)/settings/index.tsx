@@ -20,7 +20,12 @@ interface RowProps {
 }
 
 const Row: React.FC<RowProps> = ({ label, value, onPress, isLast, destructive, icon }) => (
-  <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed && onPress ? 0.6 : 1 })}>
+  <Pressable
+    onPress={onPress}
+    accessibilityRole={onPress ? 'button' : 'text'}
+    accessibilityLabel={value ? `${label}: ${value}` : label}
+    style={({ pressed }) => ({ opacity: pressed && onPress ? 0.6 : 1 })}
+  >
     <View
       style={{
         flexDirection: 'row',
@@ -258,6 +263,7 @@ export default function SettingsScreen() {
               <Switch
                 value={appLockEnabled}
                 onValueChange={handleToggleAppLock}
+                accessibilityLabel="Bloqueo con Face ID o código"
                 trackColor={{ false: palette.dark.soft, true: palette.dark.primary }}
                 thumbColor="#fff"
               />

@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
-import { Text, ColorValue, View, Image } from 'react-native';
+import { View, Image } from 'react-native';
 import { palette } from '@theme/colors';
+import { IconBolt, IconGrid, IconTrend, IconBox, IconSettings, type IconProps } from '@components/ui';
 
 const ComandiTabIcon = ({ focused }: { focused: boolean }) => (
   <View
@@ -17,7 +18,17 @@ const ComandiTabIcon = ({ focused }: { focused: boolean }) => (
   </View>
 );
 
-const TabIcon = ({ emoji, color, focused }: { emoji: string; color: ColorValue; focused: boolean }) => (
+// Iconos SVG del set de la app (icons.tsx) en vez de emoji: mismo trazo en iOS y
+// Android y respetan el tint activo/inactivo del tab bar.
+const TabIcon = ({
+  icon: Icon,
+  color,
+  focused,
+}: {
+  icon: (p: IconProps) => React.JSX.Element;
+  color: string;
+  focused: boolean;
+}) => (
   <View
     style={{
       width: 40,
@@ -28,7 +39,7 @@ const TabIcon = ({ emoji, color, focused }: { emoji: string; color: ColorValue; 
       backgroundColor: focused ? palette.dark.primaryDim : 'transparent',
     }}
   >
-    <Text style={{ fontSize: 19, color }}>{emoji}</Text>
+    <Icon color={color} size={21} strokeWidth={focused ? 2.2 : 1.8} />
   </View>
 );
 
@@ -60,21 +71,21 @@ export default function TabsLayout() {
         name="today"
         options={{
           title: 'Hoy',
-          tabBarIcon: ({ color, focused }) => <TabIcon emoji="⚡" color={color} focused={focused} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon icon={IconBolt} color={color} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="dashboard"
         options={{
           title: 'Dashboard',
-          tabBarIcon: ({ color, focused }) => <TabIcon emoji="📊" color={color} focused={focused} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon icon={IconGrid} color={color} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="reports"
         options={{
           title: 'Reportes',
-          tabBarIcon: ({ color, focused }) => <TabIcon emoji="📈" color={color} focused={focused} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon icon={IconTrend} color={color} focused={focused} />,
         }}
       />
       <Tabs.Screen
@@ -88,14 +99,14 @@ export default function TabsLayout() {
         name="operations"
         options={{
           title: 'Operación',
-          tabBarIcon: ({ color, focused }) => <TabIcon emoji="📦" color={color} focused={focused} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon icon={IconBox} color={color} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: 'Ajustes',
-          tabBarIcon: ({ color, focused }) => <TabIcon emoji="⚙️" color={color} focused={focused} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon icon={IconSettings} color={color} focused={focused} />,
         }}
       />
     </Tabs>

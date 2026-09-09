@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, RefreshControl } from 'react-native'
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, IconCalendar, IconCart, IconBox, IconUsers, IconCard, IconMoon, IconBot } from '@components/ui';
-import { palette } from '@theme/colors';
+import { palette, tint } from '@theme/colors';
 import { fmtInt } from '@utils/format';
 import { useInventory, useEmployees } from '@hooks/useOperations';
 import { useVacations, usePurchaseSuggestions } from '@hooks/useApprovals';
@@ -42,11 +42,11 @@ export default function OperationsIndex() {
       href: '/(tabs)/operations/vacations',
       title: 'Vacaciones',
       description: 'Solicitudes de empleados',
-      icon: <IconCalendar color="#10B981" size={22} />,
-      tint: '#ECFDF5',
+      icon: <IconCalendar color={tint.emerald.fg} size={22} />,
+      tint: tint.emerald.bg,
       badge:
         pendingVacations > 0
-          ? { label: `${pendingVacations} pendientes`, color: '#92400E', bg: '#FEF3C7' }
+          ? { label: `${pendingVacations} pendientes`, color: tint.yellow.text, bg: tint.yellow.bg }
           : undefined,
     },
     {
@@ -54,11 +54,11 @@ export default function OperationsIndex() {
       href: '/(tabs)/operations/requisitions',
       title: 'Sugerencias de Compra',
       description: 'Recomendaciones automáticas del sistema',
-      icon: <IconCart color="#EA580C" size={22} />,
-      tint: '#FFF7ED',
+      icon: <IconCart color={tint.orange.fg} size={22} />,
+      tint: tint.orange.bg,
       badge:
         pendingReqs > 0
-          ? { label: `${pendingReqs} pendientes`, color: '#92400E', bg: '#FEF3C7' }
+          ? { label: `${pendingReqs} pendientes`, color: tint.yellow.text, bg: tint.yellow.bg }
           : undefined,
     },
   ];
@@ -69,11 +69,11 @@ export default function OperationsIndex() {
       href: '/(tabs)/operations/inventory',
       title: 'Inventario',
       description: 'Stock por almacén con alertas',
-      icon: <IconBox color="#D97706" size={22} />,
-      tint: '#FFFBEB',
+      icon: <IconBox color={tint.amber.fg} size={22} />,
+      tint: tint.amber.bg,
       badge:
         lowStockCount > 0
-          ? { label: `${lowStockCount} bajos`, color: '#92400E', bg: '#FEF3C7' }
+          ? { label: `${lowStockCount} bajos`, color: tint.yellow.text, bg: tint.yellow.bg }
           : undefined,
     },
     {
@@ -81,19 +81,19 @@ export default function OperationsIndex() {
       href: '/(tabs)/operations/kardex',
       title: 'Movimientos (Kardex)',
       description: 'Transacciones de inventario del día',
-      icon: <IconBox color="#0891B2" size={22} />,
-      tint: '#ECFEFF',
+      icon: <IconBox color={tint.cyan.fg} size={22} />,
+      tint: tint.cyan.bg,
     },
     {
       key: 'employees',
       href: '/(tabs)/operations/employees',
       title: 'Empleados',
       description: 'Lista de empleados activos',
-      icon: <IconUsers color="#2563EB" size={22} />,
-      tint: '#EFF6FF',
+      icon: <IconUsers color={tint.blue.fg} size={22} />,
+      tint: tint.blue.bg,
       badge:
         totalEmps > 0
-          ? { label: `${totalEmps}`, color: '#1D4ED8', bg: '#DBEAFE' }
+          ? { label: `${totalEmps}`, color: tint.blueSoft.text, bg: tint.blueSoft.bg }
           : undefined,
     },
     {
@@ -101,41 +101,40 @@ export default function OperationsIndex() {
       href: '/(tabs)/operations/receivables',
       title: 'Cuentas por Cobrar',
       description: 'Clientes con saldo pendiente',
-      icon: <IconCard color="#DB2777" size={22} />,
-      tint: '#FDF2F8',
+      icon: <IconCard color={tint.pink.fg} size={22} />,
+      tint: tint.pink.bg,
     },
     {
       key: 'payables',
       href: '/(tabs)/operations/payables',
       title: 'Cuentas por Pagar',
       description: 'Proveedores y vencimientos',
-      icon: <IconCard color="#DC2626" size={22} />,
-      tint: '#FEF2F2',
+      icon: <IconCard color={tint.red.fg} size={22} />,
+      tint: tint.red.bg,
     },
     {
       key: 'shifts',
       href: '/(tabs)/operations/shifts',
       title: 'Calendario de turnos',
       description: 'Vista semanal del equipo',
-      icon: <IconCalendar color="#2563EB" size={22} />,
-      tint: '#EFF6FF',
+      icon: <IconCalendar color={tint.blue.fg} size={22} />,
+      tint: tint.blue.bg,
     },
     {
       key: 'day-closure',
       href: '/(tabs)/operations/day-closure',
       title: 'Cierre del día',
       description: 'Wizard guiado de cierre operativo',
-      icon: <IconMoon color="#0284C7" size={22} />,
-      tint: '#F0F9FF',
+      icon: <IconMoon color={tint.sky.fg} size={22} />,
+      tint: tint.sky.bg,
     },
     {
-      key: 'ai',
-      href: '/(tabs)/operations/ai-assistant',
-      title: 'Asistente IA',
-      description: 'Pregunta en lenguaje natural sobre tu negocio',
-      icon: <IconBot color="#7C3AED" size={22} />,
-      tint: '#F5F3FF',
-      badge: { label: 'BETA', color: '#5B21B6', bg: '#EDE9FE' },
+      key: 'comandi',
+      href: '/(tabs)/comandi',
+      title: 'Comandi',
+      description: 'Pregunta por texto o voz; ejecuta acciones con tu confirmación',
+      icon: <IconBot color={tint.violet.fg} size={22} />,
+      tint: tint.violet.bg,
     },
   ];
 
@@ -180,13 +179,13 @@ export default function OperationsIndex() {
             {totalApprovals > 0 ? (
               <View
                 style={{
-                  backgroundColor: '#FEF3C7',
+                  backgroundColor: tint.yellow.bg,
                   paddingHorizontal: 8,
                   paddingVertical: 3,
                   borderRadius: 8,
                 }}
               >
-                <Text style={{ color: '#92400E', fontSize: 10, fontWeight: '800' }}>
+                <Text style={{ color: tint.yellow.text, fontSize: 10, fontWeight: '800' }}>
                   {totalApprovals} esperando tu decisión
                 </Text>
               </View>
@@ -263,7 +262,12 @@ const Stat: React.FC<{ label: string; value: string; color: string; hint: string
 );
 
 const OpCard: React.FC<{ item: OpItem; onPress: () => void }> = ({ item: r, onPress }) => (
-  <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+  <Pressable
+    onPress={onPress}
+    accessibilityRole="button"
+    accessibilityLabel={r.badge ? `${r.title}, ${r.badge.label}. ${r.description}` : `${r.title}. ${r.description}`}
+    style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+  >
     <Card variant="default">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View

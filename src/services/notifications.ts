@@ -44,6 +44,10 @@ export interface NotificationPrefs {
   enabled: boolean;
   cajaCierre: boolean;
   ventasUmbral: boolean;
+  /** Monto mínimo de ventas del día (DOP) que dispara la alerta. null = usar la meta del mes. */
+  ventasUmbralMonto: number | null;
+  /** Hora local 'HH:mm' a la que el servidor evalúa el umbral. null = fin del día. */
+  ventasUmbralHora: string | null;
   inactividad: boolean;
   expoPushToken?: string;
 }
@@ -52,6 +56,8 @@ const DEFAULT_PREFS: NotificationPrefs = {
   enabled: false,
   cajaCierre: true,
   ventasUmbral: true,
+  ventasUmbralMonto: null,
+  ventasUmbralHora: null,
   inactividad: true,
 };
 
@@ -150,6 +156,8 @@ export const syncPushToken = async (token: string, prefs: NotificationPrefs): Pr
       prefs: {
         cajaCierre: prefs.cajaCierre,
         ventasUmbral: prefs.ventasUmbral,
+        ventasUmbralMonto: prefs.ventasUmbralMonto,
+        ventasUmbralHora: prefs.ventasUmbralHora,
         inactividad: prefs.inactividad,
       },
     });

@@ -24,6 +24,9 @@ export const PresetChips: React.FC<PresetChipsProps> = ({ onChange }) => {
         return (
           <Pressable
             key={p.key}
+            accessibilityRole="button"
+            accessibilityLabel={`Período: ${p.label}`}
+            accessibilityState={{ selected: isActive }}
             onPress={() => {
               Haptics.selectionAsync();
               apply(p.days);

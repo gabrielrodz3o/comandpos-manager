@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, IconCart, IconUsers, IconMoney, IconTrend, IconInvoice } from '@components/ui';
-import { palette } from '@theme/colors';
+import { palette, tint } from '@theme/colors';
 
 interface ReportItem {
   key: string;
@@ -16,15 +16,15 @@ interface ReportItem {
 }
 
 const REPORTS: ReportItem[] = [
-  { key: 'sales',              href: '/(tabs)/reports/sales',          title: 'Ventas',           description: 'Resumen, productos, pagos y caja', icon: <IconCart color="#10B981" size={22} />, tint: '#ECFDF5' },
-  { key: 'waiter-sales',       href: '/(tabs)/reports/waiter-sales',   title: 'Por Mesero',       description: 'Performance del equipo de salón',  icon: <IconUsers color="#2563EB" size={22} />, tint: '#EFF6FF' },
-  { key: 'tips-analysis',      href: '/(tabs)/reports/tips-analysis',  title: 'Propinas',         description: 'Análisis y distribución',          icon: <IconMoney color="#D97706" size={22} />, tint: '#FFFBEB' },
-  { key: 'profit-loss',        href: '/(tabs)/reports/profit-loss',        title: 'Estado de Resultados', description: 'P&L del período',                  icon: <IconTrend color="#7C3AED" size={22} />, tint: '#F5F3FF' },
-  { key: 'cost-analysis',      href: '/(tabs)/reports/cost-analysis',      title: 'Análisis de Costos',   description: 'Food cost, margen y rentabilidad', icon: <IconTrend color="#0891B2" size={22} />, tint: '#ECFEFF' },
-  { key: 'cash-position',      href: '/(tabs)/reports/cash-position',      title: 'Posición de Efectivo', description: 'Cajas, bóveda y bancos consolidados', icon: <IconMoney color="#059669" size={22} />, tint: '#ECFDF5' },
-  { key: 'purchases-expenses', href: '/(tabs)/reports/purchases-expenses', title: 'Compras y Gastos',     description: 'Proveedores y categorías',         icon: <IconInvoice color="#DB2777" size={22} />, tint: '#FDF2F8' },
-  { key: 'control',            href: '/(tabs)/reports/control',            title: 'Control / Auditoría',  description: 'Descuentos, cortesías, anulados, precios', icon: <IconInvoice color="#DC2626" size={22} />, tint: '#FEF2F2' },
-  { key: 'boxes',              href: '/(tabs)/reports/boxes',              title: 'Cajas',                description: 'Aperturas, cierres y diferencias', icon: <IconMoney color="#0D9488" size={22} />, tint: '#F0FDFA' },
+  { key: 'sales',              href: '/(tabs)/reports/sales',          title: 'Ventas',           description: 'Resumen, productos, pagos y caja', icon: <IconCart color={tint.emerald.fg} size={22} />, tint: tint.emerald.bg },
+  { key: 'waiter-sales',       href: '/(tabs)/reports/waiter-sales',   title: 'Por Mesero',       description: 'Performance del equipo de salón',  icon: <IconUsers color={tint.blue.fg} size={22} />, tint: tint.blue.bg },
+  { key: 'tips-analysis',      href: '/(tabs)/reports/tips-analysis',  title: 'Propinas',         description: 'Análisis y distribución',          icon: <IconMoney color={tint.amber.fg} size={22} />, tint: tint.amber.bg },
+  { key: 'profit-loss',        href: '/(tabs)/reports/profit-loss',        title: 'Estado de Resultados', description: 'P&L del período',                  icon: <IconTrend color={tint.violet.fg} size={22} />, tint: tint.violet.bg },
+  { key: 'cost-analysis',      href: '/(tabs)/reports/cost-analysis',      title: 'Análisis de Costos',   description: 'Food cost, margen y rentabilidad', icon: <IconTrend color={tint.cyan.fg} size={22} />, tint: tint.cyan.bg },
+  { key: 'cash-position',      href: '/(tabs)/reports/cash-position',      title: 'Posición de Efectivo', description: 'Cajas, bóveda y bancos consolidados', icon: <IconMoney color={tint.green.fg} size={22} />, tint: tint.emerald.bg },
+  { key: 'purchases-expenses', href: '/(tabs)/reports/purchases-expenses', title: 'Compras y Gastos',     description: 'Proveedores y categorías',         icon: <IconInvoice color={tint.pink.fg} size={22} />, tint: tint.pink.bg },
+  { key: 'control',            href: '/(tabs)/reports/control',            title: 'Control / Auditoría',  description: 'Descuentos, cortesías, anulados, precios', icon: <IconInvoice color={tint.red.fg} size={22} />, tint: tint.red.bg },
+  { key: 'boxes',              href: '/(tabs)/reports/boxes',              title: 'Cajas',                description: 'Aperturas, cierres y diferencias', icon: <IconMoney color={tint.teal.fg} size={22} />, tint: tint.teal.bg },
 ];
 
 export default function ReportsIndex() {
@@ -47,6 +47,9 @@ export default function ReportsIndex() {
                 if (r.href) router.push(r.href);
               }}
               disabled={!r.href}
+              accessibilityRole="button"
+              accessibilityLabel={`${r.title}. ${r.description}`}
+              accessibilityState={{ disabled: !r.href }}
               style={({ pressed }) => ({ opacity: pressed && r.href ? 0.85 : r.href ? 1 : 0.55 })}
             >
               <Card variant="default">
@@ -94,11 +97,6 @@ export default function ReportsIndex() {
           ))}
         </View>
 
-        <View style={{ alignItems: 'center', marginTop: 24 }}>
-          <Text style={{ color: palette.dark.textMuted, fontSize: 11 }}>
-            Pantallas detalladas vienen en FASE 4–5.
-          </Text>
-        </View>
       </ScrollView>
     </SafeAreaView>
   );
