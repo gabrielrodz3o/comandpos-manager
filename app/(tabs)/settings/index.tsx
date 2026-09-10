@@ -1,3 +1,5 @@
+import { DataNotice } from '@components/ui/DataNotice';
+import { BackButton } from '@components/ui/BackButton';
 import React from 'react';
 import { View, Text, ScrollView, Pressable, Alert, Linking, Switch } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -81,7 +83,7 @@ const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { user, logout } = useAuthStore();
+  const { user, logout, storageError } = useAuthStore();
   const businessReset = useBusinessStore((s) => s.reset);
   const bu = useBusinessStore((s) => s.activeBusinessUnit);
   const appLockEnabled = useSecurityStore((s) => s.appLockEnabled);
@@ -149,9 +151,12 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: palette.dark.bg }} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 140, gap: 14 }}>
+        <BackButton onPress={() => router.canGoBack() ? router.back() : router.replace('/(tabs)/today')} />
         <Text style={{ color: palette.dark.text, fontSize: 28, fontWeight: '700', letterSpacing: -0.7, marginTop: 4 }}>
           Ajustes
         </Text>
+
+        {storageError ? <DataNotice title="No se pudo guardar la sesión" message={storageError} /> : null}
 
         {/* Cerrar sesión */}
         <Pressable

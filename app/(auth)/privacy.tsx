@@ -62,9 +62,10 @@ export default function PrivacyScreen() {
         </Section>
 
         <Section title="3. Almacenamiento local">
-          La aplicación almacena en tu dispositivo: tu token de autenticación, preferencias de la
-          aplicación, y una caché temporal de los últimos reportes consultados (válida por 24
-          horas). Estos datos se eliminan al cerrar sesión.
+          El token de autenticación se guarda en el almacenamiento seguro del dispositivo.
+          Los últimos reportes se conservan hasta 24 horas en una caché separada por servidor,
+          usuario y sesión. Al cerrar sesión se eliminan la credencial, la caché de reportes y
+          los datos del widget. Las preferencias de la aplicación se conservan en el dispositivo.
         </Section>
 
         <Section title="4. Compartir con terceros">

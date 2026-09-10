@@ -34,7 +34,7 @@ export default function CashOverShortScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: palette.dark.bg }} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={q.refetch} />}>
-        <ReportHeader title="Cash Over/Short" subtitle="Descuadres de arqueo por cajero" />
+        <ReportHeader title="Descuadres de caja" subtitle="Descuadres de arqueo por cajero" />
         <InlineFetchingBar visible={q.isFetching && !q.isLoading} />
 
         <View style={{ paddingHorizontal: 16, gap: 14 }}>

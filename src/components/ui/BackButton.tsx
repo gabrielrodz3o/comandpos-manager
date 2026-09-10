@@ -18,8 +18,8 @@ export const BackButton: React.FC<Props> = ({ onPress, label = 'Atrás' }) => (
     accessibilityRole="button"
     accessibilityLabel={label}
     style={({ pressed }) => ({
-      width: 38,
-      height: 38,
+      width: 44,
+      height: 44,
       borderRadius: radius.sm,
       backgroundColor: palette.dark.soft,
       alignItems: 'center',

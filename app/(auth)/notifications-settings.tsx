@@ -310,7 +310,7 @@ export default function NotificationsSettingsScreen() {
             <Card variant="default" padded={false}>
               <View style={{ paddingHorizontal: 18 }}>
                 <Row
-                  label="Food cost alto"
+                  label="Costo de alimentos alto"
                   description="Cuando el costo de ventas del día supere tu límite"
                   value={prefs.foodCost}
                   onChange={(v) => persist({ ...prefs, foodCost: v })}

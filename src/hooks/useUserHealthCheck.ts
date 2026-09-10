@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'expo-router';
 import { Alert } from 'react-native';
 import { useAuthStore } from '@store/useAuthStore';
-import { useBusinessStore } from '@store/useBusinessStore';
 import { fetchMe } from '@services/auth';
 import { useUpdateGateStore } from '@store/useUpdateGateStore';
 import { userCanAccessManager } from '@/types/business';
@@ -21,11 +20,12 @@ export const useUserHealthCheck = () => {
   const token = useAuthStore((s) => s.token);
   const setUser = useAuthStore((s) => s.setUser);
   const authLogout = useAuthStore((s) => s.logout);
-  const businessReset = useBusinessStore((s) => s.reset);
   const lastCheckRef = useRef(0);
 
   useEffect(() => {
     if (!token) return;
+    let disposed = false;
+    lastCheckRef.current = 0;
 
     const check = async () => {
       const now = Date.now();
@@ -34,6 +34,7 @@ export const useUserHealthCheck = () => {
 
       try {
         const { user: fresh, minVersion, minVersionMessage } = await fetchMe();
+        if (disposed || useAuthStore.getState().token !== token) return;
         useUpdateGateStore.getState().setMinVersion(minVersion, minVersionMessage);
         const validation = userCanAccessManager(fresh);
         logger.info('[health-check]', 'user status', {
@@ -42,20 +43,9 @@ export const useUserHealthCheck = () => {
           can_access: validation.ok,
         });
         if (!validation.ok) {
-          Alert.alert(
-            'Acceso revocado',
-            validation.reason ?? 'Tu acceso ha sido revocado.',
-            [
-              {
-                text: 'OK',
-                onPress: () => {
-                  authLogout();
-                  businessReset();
-                  router.replace('/(auth)/login');
-                },
-              },
-            ],
-          );
+          authLogout();
+          router.replace('/(auth)/login');
+          Alert.alert('Acceso revocado', validation.reason ?? 'Tu acceso ha sido revocado.');
           return;
         }
         // Actualizar user con info fresca
@@ -70,6 +60,9 @@ export const useUserHealthCheck = () => {
 
     // Periódico
     const interval = setInterval(check, CHECK_INTERVAL_MS);
-    return () => clearInterval(interval);
-  }, [token, setUser, authLogout, businessReset, router]);
+    return () => {
+      disposed = true;
+      clearInterval(interval);
+    };
+  }, [token, setUser, authLogout, router]);
 };

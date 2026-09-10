@@ -148,7 +148,19 @@ export const useInventory = (selectedWarehouseIds: number[] | null) => {
     });
   }, [query.data]);
 
-  return { ...query, eff, items };
+  const noWarehouses = warehousesQ.isSuccess && warehousesQ.data.length === 0;
+  return {
+    ...query, eff, items,
+    hasData: query.data !== undefined || noWarehouses,
+    error: warehousesQ.error ?? query.error,
+    isPending: warehousesQ.isPending || (!noWarehouses && query.isPending),
+    isLoading: warehousesQ.isLoading || query.isLoading,
+    isRefetching: warehousesQ.isRefetching || query.isRefetching,
+    refetch: async () => {
+      await warehousesQ.refetch();
+      if (effectiveWarehouseIds.length > 0) await query.refetch();
+    },
+  };
 };
 
 export interface UseKardexArgs {

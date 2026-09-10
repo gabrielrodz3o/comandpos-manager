@@ -40,7 +40,7 @@ export default function InventoryHealthScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: palette.dark.bg }} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }} refreshControl={<RefreshControl refreshing={dead.isRefetching || turn.isRefetching} onRefresh={refetch} />}>
-        <ReportHeader title="Salud de inventario" subtitle="Dead stock y rotación" />
+        <ReportHeader title="Salud de inventario" subtitle="Inventario sin movimiento y rotación" />
         <InlineFetchingBar visible={(dead.isFetching || turn.isFetching) && !isLoading} />
 
         <View style={{ paddingHorizontal: 16, gap: 14 }}>
@@ -53,7 +53,7 @@ export default function InventoryHealthScreen() {
             </Card>
           ) : (
             <>
-              {/* Dead stock */}
+              {/* Inventario sin movimiento */}
               <KpiCard
                 variant="hero"
                 label="Valor inmovilizado"

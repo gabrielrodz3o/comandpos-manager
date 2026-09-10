@@ -1,3 +1,5 @@
+import { useRouter } from 'expo-router';
+import { BackButton } from '@components/ui/BackButton';
 // Comandi — copiloto del negocio (chat de texto + nota de voz).
 // Habla con el servicio Comandi (services.comandpos.com) con el JWT del usuario;
 // el alcance (empresa/sucursales) sale de la BU activa. Acciones de escritura se
@@ -55,6 +57,7 @@ let _id = 0;
 const nid = () => `m${++_id}`;
 
 export default function ComandiScreen() {
+  const router = useRouter();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const scrollRef = useRef<ScrollView>(null);
@@ -185,13 +188,14 @@ export default function ComandiScreen() {
     <SafeAreaView style={s.safe} edges={['top']}>
       {/* Header */}
       <View style={s.header}>
+        <BackButton onPress={() => router.canGoBack() ? router.back() : router.replace('/(tabs)/today')} />
         <Image source={LOGO} style={s.avatar} resizeMode="contain" />
         <View style={{ flex: 1 }}>
           <Text style={s.title}>Comandi</Text>
           <Text style={s.subtitle}>Tu copiloto del negocio</Text>
         </View>
         <Pressable style={s.briefBtn} onPress={briefing} disabled={busy}>
-          <Text style={s.briefBtnText}>Briefing</Text>
+          <Text style={s.briefBtnText}>Resumen</Text>
         </Pressable>
       </View>
 

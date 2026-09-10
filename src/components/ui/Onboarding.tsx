@@ -30,7 +30,7 @@ const SLIDES = [
     icon: IconGrid,
     title: 'Reportes ejecutivos',
     description:
-      'Dashboard con KPIs financieros, charts y análisis. 6 reportes detallados a un tap de distancia.',
+      'Resumen con indicadores financieros, gráficos y análisis. Reportes de ventas, finanzas, inventario y control.',
     accent: '#3B82F6',
   },
   {

@@ -15,8 +15,8 @@ export const SearchButton: React.FC = () => {
         accessibilityRole="button"
         accessibilityLabel="Buscar"
         style={({ pressed }) => ({
-          width: 38,
-          height: 38,
+          width: 44,
+          height: 44,
           borderRadius: radius.sm,
           backgroundColor: palette.dark.soft,
           alignItems: 'center',

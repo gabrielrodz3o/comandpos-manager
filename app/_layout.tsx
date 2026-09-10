@@ -1,16 +1,14 @@
 import React, { useEffect } from 'react';
 import { Stack, useRouter, type ErrorBoundaryProps } from 'expo-router';
-import { AppState, Platform } from 'react-native';
-import Constants from 'expo-constants';
 import { initSentry, captureException } from '@services/sentry';
 import { isExpoGo } from '@services/notifications';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { QueryClient, focusManager } from '@tanstack/react-query';
-import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { SessionQueryProvider } from '@components/providers/SessionQueryProvider';
+import { useConnectivity } from '@hooks/useConnectivity';
+import { useAuthStore } from '@store/useAuthStore';
+import { useBusinessStore } from '@store/useBusinessStore';
 import { palette } from '@theme/colors';
 import { OnboardingTour, ToastHost } from '@components/ui';
 import { AppLockGate } from '@components/security/AppLockGate';
@@ -28,41 +26,6 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return <ErrorFallback error={error} retry={retry} />;
 }
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-      staleTime: 30_000,
-      gcTime: 1000 * 60 * 60 * 24, // 24h en caché
-      // Al volver del background se refrescan solo las queries ya obsoletas (staleTime).
-      // En RN esto depende de useReactQueryFocus (abajo): sin AppState, nunca dispara.
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-    },
-  },
-});
-
-const persister = createAsyncStoragePersister({
-  storage: AsyncStorage,
-  key: 'comandpos-query-cache',
-  throttleTime: 1000,
-});
-
-/**
- * React Query no sabe cuándo la app vuelve a primer plano en RN (no existe el
- * evento `focus` de ventana del navegador). Se lo decimos con AppState para que
- * `refetchOnWindowFocus` y `refetchOnReconnect` funcionen de verdad.
- */
-function useReactQueryFocus() {
-  useEffect(() => {
-    if (Platform.OS === 'web') return;
-    const sub = AppState.addEventListener('change', (status) => {
-      focusManager.setFocused(status === 'active');
-    });
-    return () => sub.remove();
-  }, []);
-}
-
 function HealthCheckMount() {
   useUserHealthCheck();
   return null;
@@ -77,8 +40,7 @@ function NotificationRouter() {
 
     const handle = (response: { notification: { request: { content: { data?: unknown } } } } | null) => {
       const data = response?.notification.request.content.data as
-        | { type?: string; entryId?: number | string }
-        | undefined;
+        { type?: string; entryId?: number | string } | undefined;
       if (!data) return;
       if (data.type === 'box_closure' && data.entryId != null) {
         router.push({
@@ -107,22 +69,21 @@ export default function RootLayout() {
   useEffect(() => {
     initSentry();
   }, []);
-  useReactQueryFocus();
+  useConnectivity();
+  useEffect(() => {
+    // Esperar a la lectura de empresa, incluso cuando AsyncStorage devuelve un error.
+    const restore = async () => {
+      if (!useBusinessStore.persist.hasHydrated()) await useBusinessStore.persist.rehydrate();
+      await useAuthStore.getState().hydrate();
+    };
+    void restore();
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.dark.bg }}>
       <SafeAreaProvider>
-        <PersistQueryClientProvider
-          client={queryClient}
-          persistOptions={{
-            persister,
-            maxAge: 1000 * 60 * 60 * 24, // 24h
-            // Ligado a la versión de la app: un release nuevo no reutiliza caché con shapes viejos.
-            buster: Constants.expoConfig?.version ?? 'v1',
-          }}
-        >
+        <SessionQueryProvider>
           <StatusBar style="dark" />
-          <OnboardingTour />
           <HealthCheckMount />
           <NotificationRouter />
           <Stack
@@ -140,10 +101,11 @@ export default function RootLayout() {
             <Stack.Screen name="(auth)" options={{ animation: 'fade', animationDuration: 300 }} />
             <Stack.Screen name="(tabs)" options={{ animation: 'fade', animationDuration: 300 }} />
           </Stack>
-          <ToastHost />
-          <AppLockGate />
-          <UpdateGate />
-        </PersistQueryClientProvider>
+        </SessionQueryProvider>
+        <OnboardingTour />
+        <ToastHost />
+        <AppLockGate />
+        <UpdateGate />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

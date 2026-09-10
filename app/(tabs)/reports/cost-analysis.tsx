@@ -56,7 +56,7 @@ export default function CostAnalysisScreen() {
               Análisis de Costos
             </Text>
             <Text style={{ color: palette.dark.textDim, fontSize: 12, fontWeight: '500' }}>
-              Food cost y rentabilidad · {RANGE_LABELS[range]}
+              Costo de alimentos y rentabilidad · {RANGE_LABELS[range]}
             </Text>
           </View>
         </View>
@@ -100,7 +100,7 @@ export default function CostAnalysisScreen() {
               </View>
 
               {isLoading ? (
-                <LoadingState label="Calculando costos…" hint="Food cost, márgenes y mermas." variant="centered" />
+                <LoadingState label="Calculando costos…" hint="Costo de alimentos, márgenes y mermas." variant="centered" />
               ) : error ? (
                 <Card>
                   <Text style={{ color: palette.dark.danger, fontSize: 14, fontWeight: '700' }}>Error</Text>
@@ -113,7 +113,7 @@ export default function CostAnalysisScreen() {
                   {/* KPIs principales */}
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <Kpi
-                      label="Food cost real"
+                      label="Costo de alimentos real"
                       value={fmtPct(k?.food_cost_percentage)}
                       color={costColor(Number(k?.food_cost_percentage) || 0)}
                     />
@@ -197,7 +197,7 @@ export default function CostAnalysisScreen() {
                 </>
               )}
 
-              <AiInsightsCard domain="cost_analysis" endpoint="cost" report={data ?? null} period={{ from: start, to: end }} subtitle="Food cost, recetas y mermas con IA" />
+              <AiInsightsCard domain="cost_analysis" endpoint="cost" report={data ?? null} period={{ from: start, to: end }} subtitle="Costo de alimentos, recetas y mermas con IA" />
             </>
           )}
         </View>

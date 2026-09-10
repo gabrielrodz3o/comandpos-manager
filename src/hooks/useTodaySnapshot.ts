@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useBusinessStore } from '@store/useBusinessStore';
 import { fetchFinancialOverview } from '@services/dashboard';
@@ -78,6 +78,12 @@ export const useTodaySnapshot = (
   range: TodayRange = 'today',
   opts?: { startTime?: string | null; endTime?: string | null },
 ) => {
+  // Recalcular el rango al cambiar de día incluso si la pantalla sigue abierta.
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => tick((n) => n + 1), 30_000);
+    return () => clearInterval(timer);
+  }, []);
   const buId = useBusinessStore((s) => s.activeBusinessUnitId);
   const selectedLocationId = useBusinessStore((s) => s.selectedLocationId);
   const activeBu = useBusinessStore((s) => s.activeBusinessUnit);
@@ -98,9 +104,16 @@ export const useTodaySnapshot = (
     queryKey: ['today-overview', buId, selectedLocationId, current.start, current.end, startTime, endTime],
     queryFn: async () => {
       if (!buId) throw new Error('No BU');
-      const body = buildBody(buId, withStart(current.start), withEnd(current.end), selectedLocationId, activeLocIds);
+      const body = buildBody(
+        buId,
+        withStart(current.start),
+        withEnd(current.end),
+        selectedLocationId,
+        activeLocIds,
+      );
       logger.info('[today-current]', body);
       const data = await fetchFinancialOverview(body);
+      if (!data?.summary) throw new Error('El servidor no devolvió el resumen del día.');
       logger.info('[today-current]', 'result', {
         ventas: data?.summary?.ventas_total,
         facturas: data?.summary?.ventas_count,
@@ -116,8 +129,16 @@ export const useTodaySnapshot = (
     queryKey: ['today-prev', buId, selectedLocationId, previous.start, previous.end, startTime, endTime],
     queryFn: async () => {
       if (!buId) throw new Error('No BU');
-      const body = buildBody(buId, withStart(previous.start), withEnd(previous.end), selectedLocationId, activeLocIds);
-      return fetchFinancialOverview(body);
+      const body = buildBody(
+        buId,
+        withStart(previous.start),
+        withEnd(previous.end),
+        selectedLocationId,
+        activeLocIds,
+      );
+      const data = await fetchFinancialOverview(body);
+      if (!data?.summary) throw new Error('No se recibió el período anterior.');
+      return data;
     },
     enabled: !!buId,
     staleTime: 5 * 60_000,
@@ -151,9 +172,7 @@ export const useTodaySnapshot = (
         total_sales: Number(s.ventas_total ?? 0),
         num_facturas: Number(s.ventas_count ?? 0),
         avg_ticket:
-          Number(s.ventas_count ?? 0) > 0
-            ? Number(s.ventas_total ?? 0) / Number(s.ventas_count)
-            : 0,
+          Number(s.ventas_count ?? 0) > 0 ? Number(s.ventas_total ?? 0) / Number(s.ventas_count) : 0,
         total_tips: 0,
         total_profit: Number(s.utilidad_bruta ?? 0),
         total_items: 0,
@@ -183,17 +202,26 @@ export const useTodaySnapshot = (
     today: current.end,
     startDate: current.start,
     endDate: current.end,
-    isLoading: currentQ.isLoading,
+    isLoading: currentQ.isPending,
+    dataUpdatedAt: currentQ.dataUpdatedAt,
+    previousAvailable: prevQ.data !== undefined && !prevQ.isError,
+    previousError: prevQ.error,
+    boxesAvailable: boxesQ.data !== undefined,
+    boxesLoading: boxesQ.isPending && !!eff.locationId,
+    boxesError: boxesQ.error,
+    boxesUpdatedAt: boxesQ.dataUpdatedAt,
+    boxesEnabled: !!eff.locationId,
+    refreshBoxes: () => {
+      if (eff.locationId) return boxesQ.refetch();
+    },
     isFetching: currentQ.isFetching || boxesQ.isFetching,
     isRefetching: currentQ.isRefetching || boxesQ.isRefetching,
     error: currentQ.error,
     refetch: () => {
       currentQ.refetch();
       prevQ.refetch();
-      boxesQ.refetch();
+      if (eff.locationId) boxesQ.refetch();
     },
-    locationName: eff.location
-      ? eff.location.description_long ?? eff.location.description_short
-      : null,
+    locationName: eff.location ? (eff.location.description_long ?? eff.location.description_short) : null,
   };
 };

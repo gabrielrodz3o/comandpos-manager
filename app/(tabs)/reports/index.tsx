@@ -1,3 +1,5 @@
+import { useWindowDimensions } from 'react-native';
+import { HeaderActions } from '@components/ui/HeaderActions';
 import React from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
@@ -22,29 +24,33 @@ const GROUPS: ReportItem['group'][] = ['Ventas', 'Finanzas', 'Inventario', 'Cont
 
 const REPORTS: ReportItem[] = [
   { key: 'sales',              href: '/(tabs)/reports/sales',          title: 'Ventas',           description: 'Resumen, productos, pagos y caja', icon: <IconCart color={tint.emerald.fg} size={22} />, tint: tint.emerald.bg, group: 'Ventas' },
-  { key: 'waiter-sales',       href: '/(tabs)/reports/waiter-sales',   title: 'Por Mesero',       description: 'Performance del equipo de salón',  icon: <IconUsers color={tint.blue.fg} size={22} />, tint: tint.blue.bg, group: 'Ventas' },
-  { key: 'branch-benchmark',   href: '/(tabs)/reports/branch-benchmark',   title: 'Comparativo de Sucursales', description: 'Ranking y crecimiento comparable (SSSG)', icon: <IconStore color={tint.teal.fg} size={22} />, tint: tint.teal.bg, group: 'Ventas' },
-  { key: 'menu-engineering',   href: '/(tabs)/reports/menu-engineering',   title: 'Menu Engineering',     description: 'Estrellas, caballos, puzzles y perros', icon: <IconStar color={tint.amber.fg} size={22} />, tint: tint.amber.bg, group: 'Ventas' },
+  { key: 'waiter-sales',       href: '/(tabs)/reports/waiter-sales',   title: 'Por Mesero',       description: 'Rendimiento del equipo de salón',  icon: <IconUsers color={tint.blue.fg} size={22} />, tint: tint.blue.bg, group: 'Ventas' },
+  { key: 'branch-benchmark',   href: '/(tabs)/reports/branch-benchmark',   title: 'Comparativo de Sucursales', description: 'Comparación de ventas entre sucursales', icon: <IconStore color={tint.teal.fg} size={22} />, tint: tint.teal.bg, group: 'Ventas' },
+  { key: 'menu-engineering',   href: '/(tabs)/reports/menu-engineering',   title: 'Rentabilidad del menú',     description: 'Popularidad y margen de cada producto', icon: <IconStar color={tint.amber.fg} size={22} />, tint: tint.amber.bg, group: 'Ventas' },
   { key: 'tips-analysis',      href: '/(tabs)/reports/tips-analysis',  title: 'Propinas',         description: 'Análisis y distribución',          icon: <IconMoney color={tint.amber.fg} size={22} />, tint: tint.amber.bg, group: 'Ventas' },
   { key: 'profit-loss',        href: '/(tabs)/reports/profit-loss',        title: 'Estado de Resultados', description: 'P&L del período',                  icon: <IconTrend color={tint.violet.fg} size={22} />, tint: tint.violet.bg, group: 'Finanzas' },
-  { key: 'cost-analysis',      href: '/(tabs)/reports/cost-analysis',      title: 'Análisis de Costos',   description: 'Food cost, margen y rentabilidad', icon: <IconTrend color={tint.cyan.fg} size={22} />, tint: tint.cyan.bg, group: 'Finanzas' },
+  { key: 'cost-analysis',      href: '/(tabs)/reports/cost-analysis',      title: 'Análisis de Costos',   description: 'Costo de alimentos, margen y rentabilidad', icon: <IconTrend color={tint.cyan.fg} size={22} />, tint: tint.cyan.bg, group: 'Finanzas' },
   { key: 'cash-position',      href: '/(tabs)/reports/cash-position',      title: 'Posición de Efectivo', description: 'Cajas, bóveda y bancos consolidados', icon: <IconMoney color={tint.green.fg} size={22} />, tint: tint.emerald.bg, group: 'Finanzas' },
   { key: 'purchases-expenses', href: '/(tabs)/reports/purchases-expenses', title: 'Compras y Gastos',     description: 'Proveedores y categorías',         icon: <IconInvoice color={tint.pink.fg} size={22} />, tint: tint.pink.bg, group: 'Finanzas' },
-  { key: 'inventory-health',   href: '/(tabs)/reports/inventory-health',   title: 'Salud de inventario',  description: 'Dead stock, valor inmovilizado y rotación', icon: <IconBox color={tint.orange.fg} size={22} />, tint: tint.orange.bg, group: 'Inventario' },
+  { key: 'inventory-health',   href: '/(tabs)/reports/inventory-health',   title: 'Salud de inventario',  description: 'Inventario sin movimiento, valor inmovilizado y rotación', icon: <IconBox color={tint.orange.fg} size={22} />, tint: tint.orange.bg, group: 'Inventario' },
   { key: 'anomalies',          href: '/(tabs)/reports/anomalies',          title: 'Anomalías de POS',     description: 'Cortesías, eliminaciones y anulaciones por usuario', icon: <IconShield color={tint.red.fg} size={22} />, tint: tint.red.bg, group: 'Control' },
-  { key: 'cash-over-short',    href: '/(tabs)/reports/cash-over-short',    title: 'Cash Over/Short',      description: 'Descuadres de arqueo por cajero', icon: <IconAlertTriangle color={tint.yellow.fg} size={22} />, tint: tint.yellow.bg, group: 'Control' },
+  { key: 'cash-over-short',    href: '/(tabs)/reports/cash-over-short',    title: 'Descuadres de caja',      description: 'Descuadres de arqueo por cajero', icon: <IconAlertTriangle color={tint.yellow.fg} size={22} />, tint: tint.yellow.bg, group: 'Control' },
   { key: 'control',            href: '/(tabs)/reports/control',            title: 'Control / Auditoría',  description: 'Descuentos, cortesías, anulados, precios', icon: <IconInvoice color={tint.red.fg} size={22} />, tint: tint.red.bg, group: 'Control' },
   { key: 'boxes',              href: '/(tabs)/reports/boxes',              title: 'Cajas',                description: 'Aperturas, cierres y diferencias', icon: <IconMoney color={tint.teal.fg} size={22} />, tint: tint.teal.bg, group: 'Control' },
 ];
 
 export default function ReportsIndex() {
+  const largeText = useWindowDimensions().fontScale > 1.3;
   const router = useRouter();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: palette.dark.bg }} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120 }}>
-        <Text style={{ color: palette.dark.text, fontSize: 28, fontWeight: '700', marginBottom: 4, letterSpacing: -0.7 }}>
+        <View style={{ flexDirection: largeText ? 'column' : 'row', alignItems: largeText ? 'flex-start' : 'center', justifyContent: 'space-between', gap: 12 }}>
+        <Text style={{ color: palette.dark.text, flex: 1, fontSize: 28, fontWeight: '700', marginBottom: 4, letterSpacing: -0.7 }}>
           Reportes
         </Text>
+          <HeaderActions />
+        </View>
         <Text style={{ color: palette.dark.textDim, fontSize: 13, marginBottom: 22, fontWeight: '400' }}>
           Selecciona un reporte para ver el detalle.
         </Text>

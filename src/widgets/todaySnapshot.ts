@@ -43,10 +43,20 @@ export const readTodayWidgetSnapshot = async (): Promise<TodayWidgetSnapshot | n
  * muestra lo último que la app vio. Los módulos nativos se cargan de forma
  * perezosa y con try/catch: en Expo Go o en un build sin el target no existen.
  */
-export const publishTodayWidgetSnapshot = async (snapshot: TodayWidgetSnapshot): Promise<void> => {
+let widgetWrites: Promise<void> = Promise.resolve();
+export const publishTodayWidgetSnapshot = (snapshot: TodayWidgetSnapshot | null): Promise<void> => {
+  widgetWrites = widgetWrites.then(
+    () => writeSnapshot(snapshot),
+    () => writeSnapshot(snapshot),
+  );
+  return widgetWrites;
+};
+export const clearTodayWidgetSnapshot = () => publishTodayWidgetSnapshot(null);
+const writeSnapshot = async (snapshot: TodayWidgetSnapshot | null): Promise<void> => {
   const json = JSON.stringify(snapshot);
   try {
-    await AsyncStorage.setItem(WIDGET_STORAGE_KEY, json);
+    if (snapshot) await AsyncStorage.setItem(WIDGET_STORAGE_KEY, json);
+    else await AsyncStorage.removeItem(WIDGET_STORAGE_KEY);
   } catch (e) {
     logger.warn('[widget]', 'no se pudo guardar el snapshot', e);
   }
@@ -55,17 +65,23 @@ export const publishTodayWidgetSnapshot = async (snapshot: TodayWidgetSnapshot):
     try {
       const { ExtensionStorage } = require('@bacons/apple-targets') as typeof import('@bacons/apple-targets');
       const store = new ExtensionStorage(WIDGET_APP_GROUP);
-      store.set(IOS_WIDGET_KEY, json);
+      if (snapshot) store.set(IOS_WIDGET_KEY, json);
+      else store.remove(IOS_WIDGET_KEY);
       ExtensionStorage.reloadWidget(IOS_WIDGET_KIND);
     } catch (e) {
-      logger.debug('[widget]', 'ExtensionStorage no disponible (Expo Go / build sin widget)', (e as Error)?.message);
+      logger.debug(
+        '[widget]',
+        'ExtensionStorage no disponible (Expo Go / build sin widget)',
+        (e as Error)?.message,
+      );
     }
     return;
   }
 
   if (Platform.OS === 'android') {
     try {
-      const { requestWidgetUpdate } = require('react-native-android-widget') as typeof import('react-native-android-widget');
+      const { requestWidgetUpdate } =
+        require('react-native-android-widget') as typeof import('react-native-android-widget');
       const { TodayWidget } = require('./TodayWidget') as typeof import('./TodayWidget');
       await requestWidgetUpdate({
         widgetName: ANDROID_WIDGET_NAME,

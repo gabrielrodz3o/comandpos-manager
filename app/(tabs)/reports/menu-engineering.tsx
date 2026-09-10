@@ -37,12 +37,12 @@ export default function MenuEngineeringScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: palette.dark.bg }} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={q.refetch} />}>
         <ReportHeader
-          title="Menu Engineering"
+          title="Rentabilidad del menú"
           subtitle="Qué sube de precio, qué se promueve y qué sale"
           actions={
             s && d?.items.length ? (
               <ExportButton
-                title="Menu Engineering"
+                title="Rentabilidad del menú"
                 businessName={buName(bu)}
                 dateRange={`${q.scope.startDate} → ${q.scope.endDate}`}
                 sections={ORDER.map((k) => ({

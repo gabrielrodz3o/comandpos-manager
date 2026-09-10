@@ -124,7 +124,8 @@ export default function LoginScreen() {
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const storageError = useAuthStore((s) => s.storageError);
+  const [error, setError] = useState(storageError ?? '');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [focused, setFocused] = useState<null | 'user' | 'pass'>(null);
@@ -157,13 +158,18 @@ export default function LoginScreen() {
         return;
       }
 
-      setAuth(token, user);
+
       const bus = user.business_units_with_access ?? [];
       logger.info('[login]', `Got ${bus.length} BU(s)`);
       if (bus.length === 0) {
         setError('Tu usuario no tiene unidades de negocio asignadas.');
         return;
       }
+      if (bus.length === 1 && filterActiveLocations(bus[0].locations ?? []).length === 0) {
+        setError('Tu unidad de negocio no tiene sucursales activas.');
+        return;
+      }
+      await setAuth(token, user);
       if (bus.length === 1) {
         const bu = bus[0];
         const activeLocs = filterActiveLocations(bu.locations ?? []);
@@ -404,12 +410,12 @@ export default function LoginScreen() {
           </View>
 
           {/* Error */}
-          {error ? (
+          {error || storageError ? (
             <Animated.Text
               entering={FadeIn.duration(200)}
               style={{ color: c.danger, fontSize: 13, fontWeight: '600', marginBottom: 6 }}
             >
-              {error}
+              {error || storageError}
             </Animated.Text>
           ) : null}
 

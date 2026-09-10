@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Redirect } from 'expo-router';
 import { useAuthStore } from '@store/useAuthStore';
 import { useBusinessStore } from '@store/useBusinessStore';
@@ -12,44 +12,7 @@ export default function Index() {
   // la hidratación suele tardar <300 ms; la coreografía 3D ~1.5 s.
   const [introDone, setIntroDone] = useState(false);
 
-  const [hydrated, setHydrated] = useState(
-    () => useAuthStore.persist.hasHydrated() && useBusinessStore.persist.hasHydrated(),
-  );
-
-  useEffect(() => {
-    if (hydrated) return;
-
-    let authDone = useAuthStore.persist.hasHydrated();
-    let bizDone = useBusinessStore.persist.hasHydrated();
-
-    const check = () => {
-      if (authDone && bizDone) setHydrated(true);
-    };
-
-    const unsubAuth = useAuthStore.persist.onFinishHydration(() => {
-      authDone = true;
-      logger.info('[index]', 'auth store hydrated');
-      check();
-    });
-    const unsubBiz = useBusinessStore.persist.onFinishHydration(() => {
-      bizDone = true;
-      logger.info('[index]', 'business store hydrated');
-      check();
-    });
-    // Fallback de seguridad
-    const t = setTimeout(() => {
-      logger.warn('[index]', 'hydration timeout, forcing ready');
-      setHydrated(true);
-    }, 1500);
-
-    check();
-
-    return () => {
-      unsubAuth?.();
-      unsubBiz?.();
-      clearTimeout(t);
-    };
-  }, [hydrated]);
+  const hydrated = useAuthStore((s) => s.hydrated);
 
   if (!hydrated || !introDone) {
     return <BrandIntro ready={hydrated} onDone={() => setIntroDone(true)} />;

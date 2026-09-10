@@ -1,3 +1,5 @@
+import { useWindowDimensions } from 'react-native';
+import { HeaderActions } from '@components/ui/HeaderActions';
 import React, { useCallback, useState } from 'react';
 import {
   View,
@@ -52,6 +54,7 @@ const fmtRelativeTime = (ts?: number): string => {
 };
 
 export default function DashboardScreen() {
+  const largeText = useWindowDimensions().fontScale > 1.3;
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const bu = useBusinessStore((s) => s.activeBusinessUnit);
@@ -117,9 +120,12 @@ export default function DashboardScreen() {
           <Text style={{ color: palette.dark.textDim, fontSize: 13, fontWeight: '500' }}>
             Hola, {greetName}
           </Text>
-          <Text style={{ color: palette.dark.text, fontSize: 30, fontWeight: '700', marginTop: 3, letterSpacing: -0.8 }}>
-            Dashboard
+          <View style={{ flexDirection: largeText ? 'column' : 'row', alignItems: largeText ? 'flex-start' : 'center', justifyContent: 'space-between', gap: 12 }}>
+          <Text style={{ color: palette.dark.text, flex: 1, fontSize: 30, fontWeight: '700', marginTop: 3, letterSpacing: -0.8 }}>
+            Resumen
           </Text>
+            <HeaderActions />
+          </View>
           <Text style={{ color: palette.dark.textMuted, fontSize: 12, marginTop: 4, fontWeight: '500' }} numberOfLines={1}>
             {buName(bu)} · {rangeSpanDays(startDate, endDate)} días
             {startTime && endTime ? ` · ${fmtTime12(startTime)}–${fmtTime12(endTime)}` : ''}

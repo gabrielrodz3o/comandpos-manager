@@ -98,7 +98,7 @@ export default function GoalsScreen() {
             Metas del mes
           </Text>
           <Text style={{ color: palette.dark.textDim, fontSize: 13, marginTop: 4 }}>
-            Define tu meta de ventas y presupuesto de gastos. Verás el progreso en el Dashboard.
+            Define tu meta de ventas y presupuesto de gastos. Verás el progreso en Resumen.
           </Text>
         </View>
 

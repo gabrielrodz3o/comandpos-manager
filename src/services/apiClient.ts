@@ -1,12 +1,16 @@
-import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import axios, { CanceledError, AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '@store/useAuthStore';
 import { showToast } from '@store/useToastStore';
+import { bindSessionRequest, assertCurrentSession } from './sessionRequests';
+import { sessionRequestContext } from './sessionCache';
 import { logger } from '@utils/logger';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
     /** Si es true, el interceptor no muestra toast de error (el llamador lo maneja). */
     skipErrorToast?: boolean;
+    sessionGeneration?: number;
+    releaseSessionSignal?: () => void;
   }
 }
 
@@ -28,10 +32,9 @@ const normalizeError = (error: AxiosError): NormalizedError => {
       typeof data?.data === 'string'
         ? data.data
         : data?.data && typeof data.data === 'object'
-        ? data.data.message
-        : undefined;
-    const baseMsg =
-      data?.message || data?.statusMessage || `Error ${error.response.status}`;
+          ? data.data.message
+          : undefined;
+    const baseMsg = data?.message || data?.statusMessage || `Error ${error.response.status}`;
     const message = nestedDetail ? `${baseMsg} — ${nestedDetail}` : baseMsg;
     return {
       message,
@@ -71,6 +74,7 @@ class ApiClient {
 
     instance.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
+        bindSessionRequest(config);
         const token = useAuthStore.getState().token;
         if (token) {
           config.headers.set('Authorization', `Bearer ${token}`);
@@ -90,10 +94,19 @@ class ApiClient {
 
     instance.interceptors.response.use(
       (res) => {
+        assertCurrentSession(res.config);
         logger.debug('[api] ←', res.status, res.config.url);
         return res;
       },
       (error: AxiosError) => {
+        error.config?.releaseSessionSignal?.();
+        if (
+          axios.isCancel(error) ||
+          (error.config?.sessionGeneration != null &&
+            error.config.sessionGeneration !== sessionRequestContext().generation)
+        ) {
+          return Promise.reject(new CanceledError('Solicitud cancelada al cambiar de sesión'));
+        }
         const normalized = normalizeError(error);
 
         const hadSession = !!useAuthStore.getState().token;
