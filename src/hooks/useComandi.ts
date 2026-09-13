@@ -1,4 +1,7 @@
 // Hooks React Query para Comandi (mutations: no se cachean, son acciones).
+import { useAuthStore } from '@/store/useAuthStore';
+import { useBusinessStore } from '@/store/useBusinessStore';
+import { workspaceKey } from '@/services/comandiWorkspace';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   askComandi,
@@ -12,7 +15,9 @@ import {
 
 /** Alertas del negocio (vigilante). Se refresca al volver a la pantalla. */
 export function useAlerts() {
-  return useQuery({ queryKey: ['comandi-alerts'], queryFn: fetchAlerts, staleTime: 60_000 });
+  useAuthStore();useBusinessStore();
+  const key=workspaceKey();
+  return useQuery({ queryKey: ['comandi-alerts',key], queryFn: async()=>{const result=await fetchAlerts();if(key!==workspaceKey())throw new Error('El alcance cambió');return result;}, enabled:!!useAuthStore.getState().token&&!!useBusinessStore.getState().activeBusinessUnitId, staleTime:60_000 });
 }
 
 export function useComandiText() {

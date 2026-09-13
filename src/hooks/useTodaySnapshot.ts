@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { useBusinessStore } from '@store/useBusinessStore';
 import { fetchFinancialOverview } from '@services/dashboard';
 import { fetchBoxesClosed } from '@services/reports/boxes';
 import { useEffectiveLocationId } from './useEffectiveLocationId';
 import { isoDate } from '@utils/dates';
 import { logger } from '@utils/logger';
-import { filterActiveLocations } from '@/types/business';
+import { locName } from '@utils/format';
+import { filterActiveLocations, type LocationInfo } from '@/types/business';
+import type { BoxEntry } from '@/types/reports';
+
+/** Caja etiquetada con su sucursal: en consolidado se mezclan varias. */
+export interface TodayBox extends BoxEntry {
+  location_id: number;
+  location_name: string;
+}
 
 export type TodayRange = 'today' | '7d' | '30d';
 
@@ -144,20 +152,44 @@ export const useTodaySnapshot = (
     staleTime: 5 * 60_000,
   });
 
-  const boxesQ = useQuery({
-    queryKey: ['today-boxes', eff.locationId, current.start, current.end],
-    queryFn: () => {
-      if (!eff.locationId) throw new Error('No location');
-      return fetchBoxesClosed({
-        location_id: eff.locationId,
-        start_date: current.start,
-        end_date: current.end,
-      });
-    },
-    enabled: !!eff.locationId,
-    staleTime: 30_000,
-    refetchInterval: 60_000,
+  // Cajas: el endpoint solo acepta una sucursal, así que en consolidado se
+  // consulta cada sucursal activa en paralelo y se mezclan los turnos.
+  const boxTargets: LocationInfo[] = eff.location
+    ? [eff.location]
+    : filterActiveLocations(activeBu?.locations ?? []);
+
+  const boxesQs = useQueries({
+    queries: boxTargets.map((loc) => ({
+      queryKey: ['today-boxes', loc.id, current.start, current.end],
+      queryFn: () =>
+        fetchBoxesClosed({
+          location_id: loc.id,
+          start_date: current.start,
+          end_date: current.end,
+        }),
+      staleTime: 30_000,
+      refetchInterval: 60_000,
+    })),
   });
+
+  const boxes: TodayBox[] = boxTargets.flatMap((loc, i) =>
+    (boxesQs[i]?.data ?? []).map((b) => ({
+      ...b,
+      location_id: loc.id,
+      location_name: locName(loc),
+    })),
+  );
+  const boxesEnabled = boxTargets.length > 0;
+  // Parcial: si una sucursal falla se muestran las demás junto al aviso.
+  const boxesError = boxesQs.find((q) => q.error)?.error ?? null;
+  const boxesAvailable = boxesEnabled && boxesQs.some((q) => q.data !== undefined);
+  const boxesLoading = boxesEnabled && boxesQs.some((q) => q.isPending);
+  const boxesFetching = boxesQs.some((q) => q.isFetching);
+  const boxesRefetching = boxesQs.some((q) => q.isRefetching);
+  // La más antigua de las respuestas: no sobreestima la frescura del conjunto.
+  const boxesStamps = boxesQs.map((q) => q.dataUpdatedAt).filter((t) => t > 0);
+  const boxesUpdatedAt = boxesStamps.length ? Math.min(...boxesStamps) : 0;
+  const refreshBoxes = () => boxesQs.forEach((q) => q.refetch());
 
   useEffect(() => {
     return () => logger.debug('[today]', 'cleanup');
@@ -196,7 +228,7 @@ export const useTodaySnapshot = (
     prevSummary: prevS,
     deltaPct,
     prevSales,
-    boxes: boxesQ.data ?? [],
+    boxes,
     range,
     rangeLabel: current.label,
     today: current.end,
@@ -206,21 +238,21 @@ export const useTodaySnapshot = (
     dataUpdatedAt: currentQ.dataUpdatedAt,
     previousAvailable: prevQ.data !== undefined && !prevQ.isError,
     previousError: prevQ.error,
-    boxesAvailable: boxesQ.data !== undefined,
-    boxesLoading: boxesQ.isPending && !!eff.locationId,
-    boxesError: boxesQ.error,
-    boxesUpdatedAt: boxesQ.dataUpdatedAt,
-    boxesEnabled: !!eff.locationId,
-    refreshBoxes: () => {
-      if (eff.locationId) return boxesQ.refetch();
-    },
-    isFetching: currentQ.isFetching || boxesQ.isFetching,
-    isRefetching: currentQ.isRefetching || boxesQ.isRefetching,
+    boxesAvailable,
+    boxesLoading,
+    boxesError,
+    boxesUpdatedAt,
+    boxesEnabled,
+    /** true cuando las cajas mezclan varias sucursales (consolidado). */
+    boxesConsolidated: boxTargets.length > 1,
+    refreshBoxes,
+    isFetching: currentQ.isFetching || boxesFetching,
+    isRefetching: currentQ.isRefetching || boxesRefetching,
     error: currentQ.error,
     refetch: () => {
       currentQ.refetch();
       prevQ.refetch();
-      if (eff.locationId) boxesQ.refetch();
+      refreshBoxes();
     },
     locationName: eff.location ? (eff.location.description_long ?? eff.location.description_short) : null,
   };

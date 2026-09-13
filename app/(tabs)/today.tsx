@@ -21,6 +21,8 @@ import { fmtCurrency, fmtInt, fmtPct, buName } from '@utils/format';
 import { useTodaySnapshot } from '@hooks/useTodaySnapshot';
 import { useTodayWidgetSync } from '@hooks/useTodayWidgetSync';
 import { useBusinessStore } from '@store/useBusinessStore';
+import { LocationScopeChip } from '@components/dashboard/LocationScopeChip';
+import { filterActiveLocations } from '@/types/business';
 import AlertsCard from '@/components/AlertsCard';
 
 import { HeaderActions } from '@components/ui/HeaderActions';
@@ -76,6 +78,7 @@ export default function TodayScreen() {
     boxesAvailable,
     boxesLoading,
     boxesEnabled,
+    boxesConsolidated,
     refreshBoxes,
     boxesUpdatedAt,
   } = useTodaySnapshot('today', { startTime, endTime });
@@ -99,6 +102,17 @@ export default function TodayScreen() {
   const closedBoxes = boxes.filter((b) => !b.is_open);
   const sales = summary?.total_sales ?? 0;
   const hasNoSales = !!summary && sales === 0;
+
+  // Ámbito visible: sucursal resuelta o consolidado de todas las activas.
+  const activeLocationCount = filterActiveLocations(bu?.locations ?? []).length;
+  const branchCount = new Set(boxes.map((b) => b.location_id)).size;
+  // En el resumen priorizamos las cajas abiertas: son las que exigen atención hoy.
+  const visibleBoxes = [...boxes]
+    .sort((a, b) => Number(b.is_open) - Number(a.is_open))
+    .slice(0, boxesConsolidated ? 6 : 4);
+  const scopeLabel =
+    locationName ??
+    (activeLocationCount > 1 ? `Consolidado · ${activeLocationCount} sucursales` : 'Sin sucursal');
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: palette.dark.bg }} edges={['top']}>
@@ -137,7 +151,7 @@ export default function TodayScreen() {
           <View style={{ gap: 5, marginTop: 10 }}>
             <Text style={{ color: palette.dark.textDim, fontSize: 13, fontWeight: '600', lineHeight: 19 }}>
               {buName(bu)}
-              {locationName ? ` · ${locationName}` : ''}
+              {` · ${scopeLabel}`}
             </Text>
             <Text style={{ color: palette.dark.textMuted, fontSize: 12 }}>
               {dataUpdatedAt
@@ -147,39 +161,48 @@ export default function TodayScreen() {
             </Text>
           </View>
 
-          {/* Selector de franja horaria del día */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Filtrar ventas por horario"
-            onPress={() => setHourSheetOpen(true)}
-            style={({ pressed }) => ({
-              alignSelf: 'flex-start',
+          {/* Ámbito (sucursal / consolidado) + franja horaria del día */}
+          <View
+            style={{
               flexDirection: 'row',
+              flexWrap: 'wrap',
               alignItems: 'center',
-              gap: 6,
+              gap: 8,
               marginTop: 12,
-              minHeight: 44,
-              paddingVertical: 10,
-              paddingHorizontal: 12,
-              borderRadius: radius.full,
-              borderWidth: 1,
-              backgroundColor: startTime ? palette.dark.text : palette.dark.surface,
-              borderColor: startTime ? palette.dark.text : palette.dark.border,
-              opacity: pressed ? 0.85 : 1,
-              ...shadow.sm,
-            })}
+            }}
           >
-            <IconClock color={startTime ? '#FFFFFF' : palette.dark.text} size={14} strokeWidth={2.2} />
-            <Text
-              style={{
-                color: startTime ? '#FFFFFF' : palette.dark.text,
-                fontSize: 12,
-                fontWeight: '700',
-              }}
+            <LocationScopeChip />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Filtrar ventas por horario"
+              onPress={() => setHourSheetOpen(true)}
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                minHeight: 44,
+                paddingVertical: 10,
+                paddingHorizontal: 12,
+                borderRadius: radius.full,
+                borderWidth: 1,
+                backgroundColor: startTime ? palette.dark.text : palette.dark.surface,
+                borderColor: startTime ? palette.dark.text : palette.dark.border,
+                opacity: pressed ? 0.85 : 1,
+                ...shadow.sm,
+              })}
             >
-              {startTime && endTime ? `${fmtTime12(startTime)} – ${fmtTime12(endTime)}` : 'Todo el día'}
-            </Text>
-          </Pressable>
+              <IconClock color={startTime ? '#FFFFFF' : palette.dark.text} size={14} strokeWidth={2.2} />
+              <Text
+                style={{
+                  color: startTime ? '#FFFFFF' : palette.dark.text,
+                  fontSize: 12,
+                  fontWeight: '700',
+                }}
+              >
+                {startTime && endTime ? `${fmtTime12(startTime)} – ${fmtTime12(endTime)}` : 'Todo el día'}
+              </Text>
+            </Pressable>
+          </View>
         </View>
 
         <InlineFetchingBar visible={isFetching && !isLoading} label="Actualizando…" />
@@ -405,7 +428,9 @@ export default function TodayScreen() {
                 title={boxesAvailable ? 'No se actualizaron las cajas' : 'No pudimos cargar las cajas'}
                 message={
                   boxesAvailable
-                    ? 'Se conserva la última información de cajas recibida.'
+                    ? boxesConsolidated
+                      ? 'Alguna sucursal no respondió; el conteo puede estar incompleto.'
+                      : 'Se conserva la última información de cajas recibida.'
                     : 'Las ventas están disponibles; reintenta para ver el estado de las cajas.'
                 }
                 onRetry={refreshBoxes}
@@ -419,8 +444,8 @@ export default function TodayScreen() {
             ) : null}
             {!boxesEnabled ? (
               <DataNotice
-                title="Selecciona una sucursal"
-                message="El detalle de cajas requiere una sucursal activa."
+                title="Sin sucursales activas"
+                message="Este negocio no tiene sucursales activas, así que no hay cajas que mostrar."
               />
             ) : null}
             {boxesAvailable && !boxesError && boxes.length === 0 ? (
@@ -453,6 +478,7 @@ export default function TodayScreen() {
                     </Text>
                     <Text style={{ color: palette.dark.textMuted, fontSize: 12 }}>
                       {fmtInt(openBoxes.length)} abiertas · {fmtInt(closedBoxes.length)} cerradas
+                      {boxesConsolidated ? ` · ${fmtInt(branchCount)} sucursales` : ''}
                       {boxesUpdatedAt ? ` · ${formatHour(new Date(boxesUpdatedAt))}` : ''}
                     </Text>
                   </View>
@@ -475,12 +501,12 @@ export default function TodayScreen() {
                   </Pressable>
                 </View>
                 <View style={{ gap: 8 }}>
-                  {boxes.slice(0, 4).map((b) => {
+                  {visibleBoxes.map((b) => {
                     const opened = totalAmount(b.amounts, 'amount_opened');
                     const closed = totalAmount(b.amounts, 'amount_closed');
                     return (
                       <Pressable
-                        key={b.box_entry_id}
+                        key={`${b.location_id}-${b.box_entry_id}`}
                         onPress={() => router.push(`/(tabs)/reports/boxes/${b.box_entry_id}`)}
                         style={({ pressed }) => ({
                           flexDirection: 'row',
@@ -505,8 +531,9 @@ export default function TodayScreen() {
                           >
                             {b.box_name} — {b.use_fullname}
                           </Text>
-                          <Text style={{ color: palette.dark.textMuted, fontSize: 12 }}>
+                          <Text style={{ color: palette.dark.textMuted, fontSize: 12 }} numberOfLines={1}>
                             {b.is_open ? 'ABIERTA' : 'CERRADA'} · {b.shift_code ?? '—'}
+                            {boxesConsolidated ? ` · ${b.location_name}` : ''}
                           </Text>
                         </View>
                         <Text style={{ color: palette.dark.text, fontSize: 13, fontWeight: '700' }}>
