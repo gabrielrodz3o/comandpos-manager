@@ -11,7 +11,7 @@ import { IconAlertCircle, IconChevronRight, IconCheck } from '@/components/ui/ic
 import { radius } from '@/theme/spacing';
 
 const c = palette.dark;
-const LOGO = require('../../assets/comandi.png');
+const LOGO = require('../../assets/comandi.jpg');
 
 export default function AlertsCard() {
   const router = useRouter();

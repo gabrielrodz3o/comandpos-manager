@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -84,10 +84,7 @@ export const BrandIntro: React.FC<BrandIntroProps> = ({ ready, onDone }) => {
           <BrandMark3D size={size} variant="intro" onSettled={onSettled} />
         </Animated.View>
         <Animated.View style={[styles.wordmark, { marginTop: markHeight / 2 + 32 }, wordStyle]}>
-          <View style={styles.brandName}>
-            <Text style={styles.brandText}>Comand</Text>
-            <Text style={[styles.brandText, styles.brandAccent]}>POS</Text>
-          </View>
+          <Image source={require('../../../assets/comandpos-white.png')} accessibilityLabel="ComandPOS" resizeMode="contain" style={{ width: 202, height: 36, maxWidth: '100%' }} />
           <Text style={styles.tagline}>Tu negocio, en tus manos.</Text>
         </Animated.View>
         <Animated.View style={[styles.footer, { bottom: insets.bottom + 34 }, wordStyle]}>

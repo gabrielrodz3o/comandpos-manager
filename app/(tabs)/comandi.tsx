@@ -123,7 +123,7 @@ function Workspace(){
   const blocked=busy||voice.recording||voice.starting;
   return <SafeAreaView style={s.safe} edges={['top']}><KeyboardAvoidingView style={s.fill} behavior={Platform.OS==='ios'?'padding':undefined} keyboardVerticalOffset={90}>
     <View style={s.header}>
-      <View style={s.headerBrand}><Image source={require('../../assets/comandi.png')} style={s.logo}/><View style={s.fill}><Text style={s.heading}>Comandi</Text><Text style={s.caption}>IA de tu negocio</Text></View></View>
+      <View style={s.headerBrand}><Image source={require('../../assets/comandi.jpg')} style={s.logo}/><View style={s.fill}><Text style={s.heading}>Comandi</Text><Text style={s.caption}>IA de tu negocio</Text></View></View>
       <View style={s.headerActions}>
         <Pressable accessibilityRole="button" accessibilityLabel="Empezar un nuevo chat" accessibilityState={{disabled:blocked||!client}} disabled={blocked||!client} onPress={newConversation} hitSlop={6} style={[s.headerAction,s.newChatAction,(blocked||!client)&&{opacity:.4}]}><Text style={s.newChatText}>＋ Nuevo chat</Text></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Ver historial de conversaciones" disabled={blocked} onPress={()=>setHistory(true)} hitSlop={6} style={[s.headerAction,s.historyAction,blocked&&{opacity:.4}]}><Text style={s.buttonText}>Historial</Text></Pressable>
